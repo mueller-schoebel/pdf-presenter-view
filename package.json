@@ -1,0 +1,66 @@
+{
+  "name": "pdf-presenter-view",
+  "displayName": "PDF Presenter View",
+  "description": "PDF-Folien mit Presenter- und Zuschaueransicht präsentieren",
+  "publisher": "mueller-schoebel",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "vscode": "^1.100.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "praesentieren.start",
+        "title": "Präsentation starten",
+        "icon": "$(play)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "praesentieren.start",
+          "when": "praesentieren.istPraesentation && resourceExtname == .md",
+          "group": "navigation"
+        },
+        {
+          "command": "praesentieren.start",
+          "when": "resourceExtname == .pdf",
+          "group": "navigation"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "praesentieren.start",
+          "when": "resourceExtname == .pdf",
+          "group": "navigation"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "praesentieren.start",
+        "key": "f5",
+        "when": "!inDebugMode && (resourceExtname == .pdf || praesentieren.istPraesentation && resourceExtname == .md)"
+      }
+    ]
+  },
+  "scripts": {
+    "postinstall": "node scripts/vendor.mjs",
+    "test": "node --test test/*.test.js",
+    "package": "vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "pdfjs-dist": "4.10.38",
+    "@vscode/vsce": "^3.0.0"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/mueller-schoebel/pdf-presenter-view.git"
+  }
+}
