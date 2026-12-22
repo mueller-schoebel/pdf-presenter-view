@@ -1,8 +1,8 @@
-// Ersetzt das Modul "vscode" in Tests: merkt sich Panels, Nachrichten und Befehle.
+// Replaces the "vscode" module in tests and records panels, messages and commands.
 const Module = require('node:module');
 const path = require('node:path');
 
-const fake = { stuck: false, activeAtCommand: [],  panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], choose: () => undefined, editor: undefined };
+const fake = { stuck: false, activeAtCommand: [], panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], globs: [], choose: () => undefined };
 
 const uri = (p) => ({ fsPath: p, path: p, toString: () => `file://${p}` });
 
@@ -52,14 +52,11 @@ const vscode = {
     showErrorMessage: (m) => { fake.errors.push(m); },
     showOpenDialog: async () => undefined,
     showQuickPick: async (items) => { fake.picks.push(items); return fake.choose(items); },
-    get activeTextEditor() { return fake.editor; },
     get tabGroups() { return { activeTabGroup: { activeTab: fake.activeTab } }; },
-    onDidChangeActiveTextEditor: () => ({ dispose() {} }),
   },
   workspace: {
-    findFiles: async () => fake.files.map(uri),
+    findFiles: async (...glob) => { fake.globs.push(glob); return fake.files.map(uri); },
     asRelativePath: (u) => path.basename(u.fsPath),
-    onDidSaveTextDocument: () => ({ dispose() {} }),
   },
 };
 
@@ -69,9 +66,8 @@ Module._load = function (request, ...rest) {
 };
 
 fake.reset = () => {
-  for (const list of [fake.panels, fake.commands, fake.warnings, fake.errors, fake.picks, fake.files]) list.length = 0;
+  for (const list of [fake.panels, fake.commands, fake.warnings, fake.errors, fake.picks, fake.files, fake.globs]) list.length = 0;
   fake.choose = () => undefined;
-  fake.editor = undefined;
   fake.activeTab = undefined;
   fake.stuck = false;
   fake.activeAtCommand.length = 0;

@@ -3,65 +3,46 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { createHash } = require('node:crypto');
-const { loadDeck, parseDeckHead } = require('../lib/deck.js');
+const { loadDeck } = require('../lib/deck.js');
 
-const sha = (d) => createHash('sha256').update(d).digest('hex');
-const MD = '---\ndoctyp: praesentation\ntitel: "Projekt-Update"\nkunde: Verein e.V.\ndatum: 2026-08-20\n---\n\n# A\n';
-
-function deck({ md = MD, pdf = 'PDF', notes } = {}) {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deck '));
-  const file = (ext) => path.join(dir, `vortrag.${ext}`);
-  if (md !== null) fs.writeFileSync(file('md'), md);
-  if (pdf !== null) fs.writeFileSync(file('pdf'), pdf);
-  if (notes !== undefined) fs.writeFileSync(file('notizen.json'), typeof notes === 'string' ? notes : JSON.stringify(notes));
-  return file;
+function deck({ name = 'talk.pdf', notes } = {}) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'deck ü '));
+  const pdf = path.join(dir, name);
+  fs.writeFileSync(pdf, 'PDF');
+  const notesPath = pdf.replace(/\.pdf$/i, '.notes.md');
+  if (notes !== undefined) fs.writeFileSync(notesPath, notes);
+  return { pdf, notesPath };
 }
-const good = { version: 1, pdfSha256: sha('PDF'), quelleSha256: sha(MD), seiten: ['eins'] };
 
-test('laedt Notizen ueber .md und .pdf', async () => {
-  const file = deck({ notes: good });
-  for (const ext of ['md', 'pdf']) {
-    assert.deepEqual(await loadDeck(file(ext)), { pdfPath: file('pdf'), notes: ['eins'], warnings: [] });
+test('reads the notes file next to the PDF, also for .PDF', async () => {
+  for (const name of ['talk.pdf', 'talk.PDF']) {
+    const { pdf } = deck({ name, notes: '# Slide 1\none' });
+    assert.deepEqual(await loadDeck(pdf), { pdfPath: pdf, notesName: 'talk.notes.md', notes: { 0: 'one' }, warnings: [] });
   }
 });
 
-test('fehlendes PDF nennt make doc', async () => {
-  await assert.rejects(loadDeck(deck({ pdf: null })('md')), /make doc/);
+test('no notes file: no notes and no warning', async () => {
+  const result = await loadDeck(deck().pdf);
+  assert.deepEqual([result.notes, result.warnings], [{}, []]);
 });
 
-test('ohne Notizen-Datei keine Notizen und keine Warnung', async () => {
-  const result = await loadDeck(deck()('pdf'));
-  assert.deepEqual([result.notes, result.warnings], [[], []]);
+test('an invalid notes file gives a warning with file and line, and no notes', async () => {
+  const result = await loadDeck(deck({ notes: '# Slide 1\nSECRET\n# Slide 1\n' }).pdf);
+  assert.deepEqual(result.notes, {});
+  assert.match(result.warnings[0], /talk\.notes\.md.*line 3/);
+  assert.doesNotMatch(result.warnings[0], /SECRET/);
 });
 
-test('PDF passt nicht: keine Notizen, Warnung', async () => {
-  const result = await loadDeck(deck({ pdf: 'NEU', notes: good })('pdf'));
-  assert.deepEqual(result.notes, []);
-  assert.equal(result.warnings.length, 1);
+test('an unreadable notes file gives a warning and no notes', async () => {
+  const { pdf, notesPath } = deck();
+  fs.mkdirSync(notesPath);
+  const result = await loadDeck(pdf);
+  assert.match(result.warnings[0], /talk\.notes\.md/);
+  assert.deepEqual(result.notes, {});
 });
 
-test('Quelle geaendert: Warnung, Notizen bleiben', async () => {
-  const result = await loadDeck(deck({ md: MD + 'neu', notes: good })('pdf'));
-  assert.deepEqual(result.notes, ['eins']);
-  assert.equal(result.warnings.length, 1);
-});
-
-test('CRLF-Fassung der Quelle gilt als gleich', async () => {
-  const result = await loadDeck(deck({ md: MD.replace(/\n/g, '\r\n'), notes: good })('md'));
-  assert.deepEqual(result.warnings, []);
-});
-
-test('unlesbare oder fremde Notizen-Datei', async () => {
-  for (const notes of ['{kaputt', { ...good, version: 2 }, { ...good, seiten: 'x' }]) {
-    const result = await loadDeck(deck({ notes })('pdf'));
-    assert.deepEqual(result.notes, []);
-    assert.equal(result.warnings.length, 1);
-  }
-});
-
-test('parseDeckHead liest Titel, Verein, Datum nur bei Praesentationen', () => {
-  assert.deepEqual(parseDeckHead(MD), { titel: 'Projekt-Update', kunde: 'Verein e.V.', datum: '2026-08-20' });
-  assert.equal(parseDeckHead(MD.replace('praesentation', 'angebot')), null);
-  assert.equal(parseDeckHead('# ohne Kopf'), null);
+test('a missing PDF and a file that is not a PDF are rejected', async () => {
+  const { pdf } = deck();
+  await assert.rejects(loadDeck(`${pdf}.missing.pdf`), /No PDF found/);
+  await assert.rejects(loadDeck(pdf.replace(/pdf$/, 'md')), /Not a PDF file/);
 });
