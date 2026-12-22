@@ -6,3 +6,4 @@ demo/**
 .superpowers/**
 .gitignore
 **/*.vsix
+.gitattributes
