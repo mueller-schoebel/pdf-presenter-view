@@ -1,4 +1,4 @@
-// Tastenbelegung. Bild auf/ab und "." decken uebliche Klicker ab.
+// Key bindings. Page up/down and "." cover common clickers.
 const KEYS = {
   ArrowRight: 'next', ArrowDown: 'next', PageDown: 'next', ' ': 'next', Enter: 'next',
   ArrowLeft: 'prev', ArrowUp: 'prev', PageUp: 'prev',
@@ -8,14 +8,14 @@ const KEYS = {
   Escape: 'end',
 };
 
-// Liefert die Aktion und die bisher getippten Ziffern ("Zahl, Enter" springt zur Folie).
+// Returns the action and the digits typed so far ("number, Enter" jumps to that slide).
 export function keyToAction(key, digits = '') {
   if (/^[0-9]$/.test(key)) return { action: null, digits: digits + key };
   if (key === 'Enter' && digits) return { action: { type: 'goto', page: Number(digits) }, digits: '' };
   return { action: KEYS[key] ? { type: KEYS[key] } : null, digits: '' };
 }
 
-// Auf einem fokussierten Knopf druecken Enter und Leertaste den Knopf, statt zu blaettern.
+// On a focused button, Enter and Space press the button instead of turning the page.
 export function belongsToButton(key, tagName) {
   return tagName === 'BUTTON' && (key === 'Enter' || key === ' ');
 }

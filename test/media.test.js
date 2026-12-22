@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-test('Esc beendet, Enter/Leertaste gehoeren auf Knoepfen dem Knopf', async () => {
+test('Esc ends; on buttons, Enter and Space belong to the button', async () => {
   const { keyToAction, belongsToButton } = await import('../media/keys.mjs');
   assert.equal(keyToAction('Escape', '12').action.type, 'end');
   assert.equal(belongsToButton('Enter', 'BUTTON'), true);
@@ -10,21 +10,21 @@ test('Esc beendet, Enter/Leertaste gehoeren auf Knoepfen dem Knopf', async () =>
   assert.equal(belongsToButton('Enter', 'BODY'), false);
 });
 
-test('Notiz beginnt nach dem Blaettern oben, bleibt beim Zeigen stehen', async () => {
+test('a note starts at the top after turning and keeps its scroll while pointing', async () => {
   const { createNotesView } = await import('../media/notes-view.mjs');
   const element = { textContent: '', scrollTop: 0, classList: { toggle() {} } };
   const view = createNotesView(element);
-  view.show(0, ['lang', 'auch lang']);
+  view.show(0, ['long', 'also long']);
   element.scrollTop = 80;
-  view.show(0, ['lang', 'auch lang']);
+  view.show(0, ['long', 'also long']);
   assert.equal(element.scrollTop, 80);
-  view.show(1, ['lang', 'auch lang']);
-  assert.deepEqual([element.textContent, element.scrollTop], ['auch lang', 0]);
-  view.show(2, ['lang']);
-  assert.match(element.textContent, /Keine Notiz/);
+  view.show(1, ['long', 'also long']);
+  assert.deepEqual([element.textContent, element.scrollTop], ['also long', 0]);
+  view.show(2, ['long']);
+  assert.match(element.textContent, /No note/);
 });
 
-test('Seitenspeicher behaelt nur die aktuelle Folie und ihre Nachbarn', async () => {
+test('the page cache keeps only the current slide and its neighbours', async () => {
   const { createPageCache } = await import('../media/page-cache.mjs');
   const rendered = [];
   const cache = createPageCache((index) => { rendered.push(index); return Promise.resolve(index); });
@@ -32,11 +32,11 @@ test('Seitenspeicher behaelt nur die aktuelle Folie und ihre Nachbarn', async ()
   assert.ok(cache.size() <= 3);
   cache.get(5, 'a');
   assert.equal(rendered.filter((i) => i === 5).length, 1);
-  cache.get(5, 'b'); // andere Groesse oder Aufloesung
+  cache.get(5, 'b'); // other size or resolution
   assert.equal(rendered.filter((i) => i === 5).length, 2);
 });
 
-test('nicht ladbares PDF meldet den Status', async () => {
+test('a PDF that cannot be loaded reports the status', async () => {
   const { fetchPdf } = await import('../media/fetch-pdf.mjs');
   await assert.rejects(fetchPdf('x', async () => ({ ok: false, status: 404 })), /404/);
 });

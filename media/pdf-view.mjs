@@ -1,10 +1,10 @@
-// Zeichnet PDF-Seiten passend in einen Container, Nachbarseiten werden vorgerendert.
+// Draws PDF pages to fit a container; neighbouring pages are rendered ahead.
 import * as pdfjs from './vendor/pdf.min.mjs';
 import * as worker from './vendor/pdf.worker.min.mjs';
 import { createPageCache } from './page-cache.mjs';
 import { fetchPdf } from './fetch-pdf.mjs';
 
-// Kein Web Worker: Webviews erlauben das Laden nur ueber Umwege, pdf.js nimmt dann dieses Modul.
+// No Web Worker: webviews only allow loading it with tricks, so pdf.js uses this module.
 globalThis.pdfjsWorker = worker;
 
 export async function loadPdf(pdfUrl) {
@@ -33,7 +33,7 @@ export function createPdfView(container, doc, onPaint = () => {}) {
     return { buffer, width: base.width * scale, height: base.height * scale };
   }
 
-  // Groesse und Aufloesung gehoeren zum Schluessel (z. B. nach Monitorwechsel).
+  // Size and resolution are part of the key (for example after a monitor change).
   const variant = () => `${container.clientWidth}x${container.clientHeight}@${window.devicePixelRatio || 1}`;
 
   async function show(index) {
@@ -44,7 +44,7 @@ export function createPdfView(container, doc, onPaint = () => {}) {
     const key = `${shown}:${current}`;
     if (key === painted) return;
     const { buffer, width, height } = await cache.get(shown, current);
-    if (request !== requested) return; // inzwischen weitergeblaettert
+    if (request !== requested) return; // the page was turned meanwhile
     painted = key;
     canvas.width = buffer.width;
     canvas.height = buffer.height;
@@ -60,7 +60,7 @@ export function createPdfView(container, doc, onPaint = () => {}) {
 
   new ResizeObserver(() => show(shown)).observe(container);
 
-  // Wechsel auf einen Bildschirm mit anderer Skalierung aendert die Groesse oft nicht.
+  // Moving to a screen with another scaling often does not change the size.
   (function watchRatio() {
     window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
       .addEventListener('change', () => { show(shown); watchRatio(); }, { once: true });

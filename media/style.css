@@ -10,7 +10,7 @@ body.audience { width: 100vw; background: #000; color: #fff; }
 .audience .slide { width: 100%; height: 100%; }
 .audience .slide.laser canvas { cursor: none; }
 
-/* Presenter: Folie und Notizen links, Zeit und Ausblick rechts. */
+/* Presenter: slide and notes on the left, time and preview on the right. */
 body.presenter {
   display: grid; grid-template-columns: minmax(0, 2.2fr) minmax(0, 1fr); gap: 20px;
   box-sizing: border-box; padding: 16px 20px;

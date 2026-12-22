@@ -1,7 +1,7 @@
 {
   "name": "pdf-presenter-view",
   "displayName": "PDF Presenter View",
-  "description": "PDF-Folien mit Presenter- und Zuschaueransicht präsentieren",
+  "description": "Present PDF slides with a presenter view and an audience view",
   "publisher": "mueller-schoebel",
   "version": "0.1.0",
   "private": true,
@@ -12,22 +12,23 @@
   "contributes": {
     "commands": [
       {
-        "command": "praesentieren.start",
-        "title": "Präsentation starten",
+        "command": "pdfPresenterView.start",
+        "title": "Start Presentation",
+        "category": "PDF Presenter View",
         "icon": "$(play)"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "praesentieren.start",
+          "command": "pdfPresenterView.start",
           "when": "resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "praesentieren.start",
+          "command": "pdfPresenterView.start",
           "when": "resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation"
         }
@@ -35,7 +36,7 @@
     },
     "keybindings": [
       {
-        "command": "praesentieren.start",
+        "command": "pdfPresenterView.start",
         "key": "f5",
         "when": "!inDebugMode && resourceExtname =~ /^\\.pdf$/i"
       }

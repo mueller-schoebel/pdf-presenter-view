@@ -7,7 +7,7 @@ const fake = require('./fake-vscode.js');
 const extension = require('../extension.js');
 
 extension.activate({ subscriptions: [], extensionUri: fake.uri('/ext') });
-const start = (arg) => fake.registered['praesentieren.start'](arg);
+const start = (arg) => fake.registered['pdfPresenterView.start'](arg);
 const open = () => fake.panels.filter((p) => !p.disposed);
 beforeEach(() => { extension.deactivate(); fake.reset(); });
 

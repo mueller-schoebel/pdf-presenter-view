@@ -23,14 +23,14 @@ async function setup() {
 }
 const ends = (sent) => sent.filter((a) => a.type === 'drawEnd').length;
 
-test('Druecken sendet relative Position', async () => {
+test('pressing sends a relative position', async () => {
   const { sent, down } = await setup();
   down();
   assert.deepEqual(sent, [{ type: 'drawStart', pointer: { x: 0.5, y: 0.25 } }]);
 });
 
 for (const [where, name] of [['element', 'pointerup'], ['element', 'pointercancel'], ['element', 'lostpointercapture'], ['win', 'blur']]) {
-  test(`${name} beendet die Spur genau einmal`, async () => {
+  test(`${name} ends the trail exactly once`, async () => {
     const env = await setup();
     env.down();
     env[where].fire(name);
@@ -39,7 +39,7 @@ for (const [where, name] of [['element', 'pointerup'], ['element', 'pointercance
   });
 }
 
-test('Bewegung ohne gedrueckte Taste beendet die Spur, wenn das Loslassen verloren ging', async () => {
+test('moving without a pressed button ends the trail if the release got lost', async () => {
   const env = await setup();
   env.down();
   env.element.fire('pointermove', { buttons: 0, clientX: 60, clientY: 30 });

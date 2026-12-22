@@ -1,4 +1,4 @@
-// Notiz zur aktuellen Folie. Schreibt nur bei Aenderung, damit die Scrollposition beim Zeigen bleibt.
+// Note of the current slide. Writes only on change, so scrolling survives pointer updates.
 export function createNotesView(element) {
   let shown;
   return {
@@ -7,7 +7,7 @@ export function createNotesView(element) {
       const key = `${index}:${text}`;
       if (key === shown) return;
       shown = key;
-      element.textContent = text || 'Keine Notiz zu dieser Folie.';
+      element.textContent = text || 'No note for this slide.';
       element.classList.toggle('empty', !text);
       element.scrollTop = 0;
     },

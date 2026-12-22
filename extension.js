@@ -13,7 +13,7 @@ function activePdfPath() {
 
 function activate(context) {
   context.subscriptions.push(
-    vscode.commands.registerCommand('praesentieren.start', async (uri) => {
+    vscode.commands.registerCommand('pdfPresenterView.start', async (uri) => {
       const input = uri?.fsPath ?? activePdfPath() ?? await pickDeck();
       if (!input) return;
       let deck;
