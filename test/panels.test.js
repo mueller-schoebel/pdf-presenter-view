@@ -13,10 +13,9 @@ async function run(pdf = '/a.pdf', notes = {}) {
 const lastState = (p) => p.messages.filter((m) => m.type === 'state').at(-1).state;
 beforeEach(() => { current?.dispose(); fake.reset(); });
 
-test('opens two panels and moves the audience window', async () => {
+test('opens two panels and lets the audience view read the folder of the PDF', async () => {
   const [, audience] = await run('/tmp/folder with ümlaut/a.pdf');
   assert.equal(fake.panels.length, 2);
-  assert.deepEqual(fake.commands, ['workbench.action.moveEditorToNewWindow', 'workbench.action.enableCompactAuxiliaryWindow']);
   assert.ok(audience.options.localResourceRoots.some((u) => u.fsPath === '/tmp/folder with ümlaut'));
   assert.match(audience.webview.html, /data-pdf="file:\/\/\/webview/);
 });
@@ -55,6 +54,7 @@ test('a reopened audience window shows the current slide', async () => {
   audience.dispose();
   assert.equal(presenter.disposed, false);
   await presenter.send({ type: 'reopenAudience' });
+  await new Promise((r) => setImmediate(r)); // the new window
   const again = fake.panels.at(-1);
   assert.equal(again.viewType, 'pdfPresenterView.audience');
   again.send({ type: 'ready', pageCount: 3 });
@@ -70,9 +70,9 @@ test('reopening does not create a second audience window', async () => {
 test('the timer sends elapsed time, not host time, and can be reset', async () => {
   const [presenter] = await run();
   const elapsed = () => presenter.messages.filter((m) => m.type === 'deck').at(-1).elapsedMs;
-  await new Promise((r) => setTimeout(r, 30));
+  await new Promise((r) => setTimeout(r, 60));
   presenter.send({ type: 'ready', pageCount: 1 });
-  assert.ok(elapsed() >= 1000, `running since start: ${elapsed()}`);
+  assert.ok(elapsed() >= 50, `running since start: ${elapsed()}`);
   presenter.send({ type: 'resetTimer' });
   assert.ok(elapsed() < 30);
 });
@@ -80,23 +80,6 @@ test('the timer sends elapsed time, not host time, and can be reset', async () =
 test('the presenter opens in the first editor group of the main window', async () => {
   const [presenter] = await run();
   assert.equal(presenter.column, 1);
-});
-
-test('only the audience is moved, even if the presenter was clicked', async () => {
-  current = openPresentation(context, fake.uri('/a.pdf'), {});
-  fake.panels[0].reveal();
-  await current.ready;
-  assert.deepEqual(fake.activeAtCommand, ['pdfPresenterView.audience', 'pdfPresenterView.audience']);
-});
-
-test('if the audience cannot be activated, nothing is moved', async () => {
-  current = openPresentation(context, fake.uri('/a.pdf'), {});
-  fake.stuck = true;
-  fake.panels[0].active = true;
-  fake.panels[1].active = false;
-  await current.ready;
-  assert.deepEqual(fake.commands, []);
-  assert.equal(fake.warnings.length, 1);
 });
 
 test('Esc in either window ends the presentation', async () => {

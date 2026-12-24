@@ -61,6 +61,7 @@ test('one unreadable entry does not break the list', async () => {
 });
 
 async function present(notes, pageCount = 1) {
+  fake.pageCount = pageCount;
   await start(fake.uri(deck('talk', { notes })));
   const [presenter, audience] = open();
   for (const panel of [presenter, audience, presenter, audience]) panel.send({ type: 'ready', pageCount });
