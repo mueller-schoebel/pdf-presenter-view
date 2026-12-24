@@ -45,6 +45,7 @@
   "scripts": {
     "postinstall": "node scripts/vendor.mjs",
     "test": "node --test test/*.test.js",
+    "e2e": "node e2e/run.js",
     "package": "vsce package --no-dependencies"
   },
   "devDependencies": {
