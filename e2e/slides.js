@@ -1,5 +1,4 @@
 // Knows what each slide of the demo deck looks like in the audience window.
-const assert = require('node:assert/strict');
 const { waitUntil } = require('./wait.js');
 
 const difference = (a, b) => a.reduce((sum, value, i) => sum + Math.abs(value - b[i]), 0) / a.length;
@@ -27,7 +26,10 @@ async function onSlide(ui, slides, number) {
     const pixels = await ui.pixels('audience');
     return pixels && difference(pixels, slides[number - 1]) < 2;
   }, `audience on slide ${number}`);
-  assert.ok(contrast(await ui.pixels('presenter')) > 50, 'the presenter canvas is not blank');
+  await waitUntil(async () => {
+    const pixels = await ui.pixels('presenter');
+    return pixels && contrast(pixels) > 50;
+  }, 'a non-blank presenter canvas');
 }
 
 module.exports = { learnSlides, onSlide };

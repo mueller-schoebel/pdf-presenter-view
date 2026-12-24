@@ -1,10 +1,9 @@
 // Start with F5 and the play button; both views render; the audience has its own window.
 const assert = require('node:assert/strict');
 const { learnSlides, onSlide } = require('../slides.js');
-const { waitUntil } = require('../wait.js');
 
+// presenting() already waited for the separate compact window; here we count.
 async function assertWindows(ui) {
-  await waitUntil(async () => (await ui.views('audience'))[0]?.page !== ui.main, 'the audience in its own window');
   const [presenters, audiences] = [await ui.views('presenter'), await ui.views('audience')];
   assert.equal(presenters.length, 1, 'one presenter view');
   assert.equal(audiences.length, 1, 'one audience view');

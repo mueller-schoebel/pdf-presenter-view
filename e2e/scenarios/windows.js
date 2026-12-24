@@ -13,10 +13,13 @@ module.exports = (scenario) => {
   scenario('restart while the audience window has the focus', async ({ ui, slides, vscode }) => {
     await ui.startWithF5();
     await ui.presenting();
-    await ui.press('presenter', 'ArrowRight');
+    // Nothing is typed in the main window here: the new audience window keeps the focus it got.
+    await ui.press('audience', 'ArrowRight');
     await onSlide(ui, slides, 2);
     const old = await ui.focusView('audience');
     const oldPage = old.page;
+    await waitUntil(() => oldPage.evaluate(() => document.hasFocus()), 'the audience window to have the focus');
+    assert.equal(await ui.main.evaluate(() => document.hasFocus()), false, 'the main window does not have it');
     // The command palette opens in the focused window.
     await oldPage.keyboard.press('F1');
     const input = oldPage.locator('.quick-input-widget input');

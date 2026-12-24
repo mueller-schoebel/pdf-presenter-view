@@ -20,18 +20,19 @@ function createUi(app) {
 
   const view = (role) => waitUntil(async () => (await views(role))[0], `the ${role} view`);
 
-  // Brings a window to the front and waits until it really has the focus.
+  // Brings a window to the front. Best effort: not every window system lets a program take the focus.
+  // Keys sent by this harness reach the addressed window either way.
   async function focusWindow(page) {
     const window = await app.browserWindow(page);
     await window.evaluate((target) => target.focus());
-    await waitUntil(() => page.evaluate(() => document.hasFocus()), 'the window to get the focus');
   }
 
   // Like a user: click the slide of a view, which focuses it.
   async function focusView(role) {
     const found = await view(role);
     await focusWindow(found.page);
-    await found.frame.locator('#current canvas').click();
+    // The slide area, not the canvas: on a black screen the canvas is hidden.
+    await found.frame.locator('#current').click();
     return found;
   }
 
@@ -81,9 +82,14 @@ function createUi(app) {
     await main.locator(PLAY).click();
   }
 
-  // Both views exist and show slide 1.
+  // Both views show slide 1 and the audience has arrived in its own compact window (no tabs).
   async function presenting() {
     await waitUntil(async () => (await counter()) === '1 / 3', 'the presenter on slide 1');
+    await waitUntil(async () => {
+      const [audience] = await views('audience');
+      return audience && audience.page !== main
+        && (await audience.page.locator('.tabs-container .tab:visible').count()) === 0;
+    }, 'the audience in its own compact window');
     await waitUntil(async () => Boolean(await pixels('audience')), 'the audience canvas');
   }
 
