@@ -30,5 +30,5 @@ Editing slides, rendering Markdown, `.pptx`, animations, true full screen, a pai
 ## Notes
 
 - Publisher ID in `package.json`: `mueller-schoebel`. It has to be created by a human.
-- The authors may have the earlier private build installed (`praesentier-extension`). It uses the same command and context IDs; uninstall it before testing.
+- The authors may have the earlier private build installed (`praesentier-extension`). Uninstall it before testing, so it is clear which extension is running.
 - Speaker notes are the sensitive part: whatever changes, a test must prove they never reach the audience view.

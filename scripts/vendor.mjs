@@ -1,4 +1,4 @@
-// Kopiert pdf.js nach media/vendor, damit die Praesentation ohne Netz und ohne node_modules laeuft.
+// Copies pdf.js to media/vendor, so a presentation runs without network and without node_modules.
 import { copyFile, mkdir } from 'node:fs/promises';
 
 await mkdir('media/vendor', { recursive: true });

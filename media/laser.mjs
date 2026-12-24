@@ -1,4 +1,4 @@
-// Laserpointer mit fluechtiger Spur. Positionen sind 0..1 relativ zur gezeichneten Folie.
+// Laser pointer with a short-lived trail. Positions are 0..1 relative to the drawn slide.
 const NS = 'http://www.w3.org/2000/svg';
 const clamp = (value) => Math.max(0, Math.min(1, value));
 
@@ -22,7 +22,7 @@ export function attachLaser(element, send, win = window) {
     return { x: clamp((event.clientX - box.left) / box.width), y: clamp((event.clientY - box.top) / box.height) };
   };
 
-  // Hoechstens eine Bewegung je Bild senden.
+  // Send at most one movement per frame.
   function queue(event) {
     pending = position(event);
     if (scheduled) return;
@@ -49,7 +49,7 @@ export function attachLaser(element, send, win = window) {
   });
   element.addEventListener('pointermove', (event) => {
     if (!state.laser) return;
-    if (drawing && !(event.buttons & 1)) end(); // Loslassen ging verloren
+    if (drawing && !(event.buttons & 1)) end(); // the release got lost
     queue(event);
   });
   element.addEventListener('pointerleave', () => {

@@ -1,51 +1,44 @@
 {
   "name": "pdf-presenter-view",
   "displayName": "PDF Presenter View",
-  "description": "PDF-Folien mit Presenter- und Zuschaueransicht präsentieren",
+  "description": "Present PDF slides with a presenter view and an audience view",
   "publisher": "mueller-schoebel",
   "version": "0.1.0",
   "private": true,
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.101.0"
   },
   "main": "./extension.js",
-  "activationEvents": [
-    "onStartupFinished"
-  ],
   "contributes": {
     "commands": [
       {
-        "command": "praesentieren.start",
-        "title": "Präsentation starten",
+        "command": "pdfPresenterView.start",
+        "title": "Start Presentation",
+        "category": "PDF Presenter View",
         "icon": "$(play)"
       }
     ],
     "menus": {
       "editor/title": [
         {
-          "command": "praesentieren.start",
-          "when": "praesentieren.istPraesentation && resourceExtname == .md",
-          "group": "navigation"
-        },
-        {
-          "command": "praesentieren.start",
-          "when": "resourceExtname == .pdf",
+          "command": "pdfPresenterView.start",
+          "when": "resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation"
         }
       ],
       "explorer/context": [
         {
-          "command": "praesentieren.start",
-          "when": "resourceExtname == .pdf",
+          "command": "pdfPresenterView.start",
+          "when": "resourceExtname =~ /^\\.pdf$/i",
           "group": "navigation"
         }
       ]
     },
     "keybindings": [
       {
-        "command": "praesentieren.start",
+        "command": "pdfPresenterView.start",
         "key": "f5",
-        "when": "!inDebugMode && (resourceExtname == .pdf || praesentieren.istPraesentation && resourceExtname == .md)"
+        "when": "!inDebugMode && resourceExtname =~ /^\\.pdf$/i"
       }
     ]
   },

@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
-test('Tastenbelegung und Zahleneingabe', async () => {
+test('key bindings and number input', async () => {
   const { keyToAction } = await import('../media/keys.mjs');
   assert.equal(keyToAction('PageDown', '').action.type, 'next');
   assert.equal(keyToAction('.', '').action.type, 'black');

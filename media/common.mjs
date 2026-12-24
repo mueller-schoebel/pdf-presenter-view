@@ -1,4 +1,4 @@
-// Gemeinsames beider Ansichten: Verbindung zum Host und Tastatur.
+// Shared by both views: connection to the host and keyboard.
 import { keyToAction, belongsToButton } from './keys.mjs';
 
 export const api = acquireVsCodeApi();
@@ -15,5 +15,5 @@ window.addEventListener('keydown', (event) => {
 });
 
 export function fail(container, error) {
-  container.textContent = `PDF konnte nicht angezeigt werden: ${error.message}`;
+  container.textContent = `Could not show the PDF: ${error.message}`;
 }

@@ -23,7 +23,7 @@ function tick() {
 for (const button of document.querySelectorAll('button')) {
   button.addEventListener('click', () => {
     send({ type: button.dataset.type });
-    button.blur(); // sonst loesen Leertaste und Enter den Knopf erneut aus
+    button.blur(); // else Space and Enter would press the button again
   });
 }
 

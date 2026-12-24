@@ -1,6 +1,6 @@
-// Gerenderte Seiten: nur die aktuelle und ihre Nachbarn, sonst waechst der Speicher in 4K stark.
+// Rendered pages: only the current one and its neighbours, else memory grows a lot in 4K.
 export function createPageCache(render) {
-  const pages = new Map(); // Index -> { variant, result }
+  const pages = new Map(); // index -> { variant, result }
   return {
     get(index, variant) {
       let entry = pages.get(index);
