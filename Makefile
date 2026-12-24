@@ -6,7 +6,7 @@ setup:
 test:
 	npm test
 
-# Real VS Code windows; uses xvfb-run on Linux without a display.
+# Real VS Code windows; on Linux on a virtual display (xvfb) unless E2E_SHOW=1.
 e2e:
 	npm run e2e
 

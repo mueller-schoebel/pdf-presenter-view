@@ -39,7 +39,7 @@ make package
 code --install-extension *.vsix
 ```
 
-`make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/`, opens real windows and drives them. On Linux without a display it uses `xvfb-run`. Screenshots are in `e2e/artifacts/`.
+`make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/`, opens real windows and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus. Screenshots are in `e2e/artifacts/`.
 
 For development, press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes.
 

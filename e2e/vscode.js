@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { downloadAndUnzipVSCode } = require('@vscode/test-electron');
 const { _electron } = require('playwright-core');
+const { assertHidden, ozoneArgs } = require('./display.js');
 
 const ROOT = path.resolve(__dirname, '..');
 const SETTINGS = {
@@ -28,7 +29,16 @@ function cleanEnv() {
   return { ...env, VSCODE_CLI: '1' };
 }
 
+// Playwright lets every page believe it has the focus. VS Code asks exactly this to find the
+// active window, so give each window its real focus state back.
+async function realFocus(app, page) {
+  const session = await app.context().newCDPSession(page);
+  await session.send('Emulation.setFocusEmulationEnabled', { enabled: true });
+  await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
+}
+
 async function launch(version) {
+  assertHidden(process.platform, process.env);
   const executablePath = await downloadAndUnzipVSCode({ version, cachePath: path.join(ROOT, '.vscode-test') });
   // Short names: macOS limits the length of the socket path inside the user data folder.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pv-')));
@@ -49,8 +59,11 @@ async function launch(version) {
       '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes',
       '--disable-updates', '--disable-telemetry',
       ...(process.platform === 'linux' ? ['--no-sandbox'] : []),
+      ...ozoneArgs(process.platform, process.env),
     ],
   });
+  app.on('window', (page) => realFocus(app, page).catch((error) => console.error(`Focus of a new window: ${error.message}`)));
+  await realFocus(app, await app.firstWindow());
   const close = async () => {
     await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
