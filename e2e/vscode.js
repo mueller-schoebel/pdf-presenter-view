@@ -63,11 +63,16 @@ async function launch(version) {
     ],
   });
   app.on('window', (page) => realFocus(app, page).catch((error) => console.error(`Focus of a new window: ${error.message}`)));
-  await realFocus(app, await app.firstWindow());
   const close = async () => {
     await app.close();
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
   };
+  try {
+    await realFocus(app, await app.firstWindow());
+  } catch (error) {
+    await close();
+    throw error;
+  }
   return { app, workspace, userData, close };
 }
 

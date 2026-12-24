@@ -21,6 +21,7 @@ async function learnSlides(ui) {
 
 // Waits until both views show this slide.
 async function onSlide(ui, slides, number) {
+  if (!slides) throw new Error('The slides were not learned: see the first failed scenario.');
   await waitUntil(async () => (await ui.counter()) === `${number} / 3`, `presenter on slide ${number}`);
   await waitUntil(async () => {
     const pixels = await ui.pixels('audience');

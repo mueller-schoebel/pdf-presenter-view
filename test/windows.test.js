@@ -26,7 +26,7 @@ test('the audience is created in the new empty window, so no view is ever moved'
 });
 
 test('no window opens before the presenter view has loaded', async () => {
-  // A new window takes the focus, and a webview that is still loading can then stay blank.
+  // A new window takes the focus away from a webview that is still loading.
   fake.autoReady = false;
   const { ready } = open();
   await tick();

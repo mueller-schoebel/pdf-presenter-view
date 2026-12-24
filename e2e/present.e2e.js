@@ -12,10 +12,14 @@ describe(`PDF Presenter View in VS Code ${version}`, () => {
 
   before(async () => {
     context.vscode = await launch(version);
-    await context.vscode.app.firstWindow();
-    await context.vscode.app.windows()[0].locator('.monaco-workbench').waitFor();
-    context.ui = createUi(context.vscode.app);
     context.artifacts = createArtifacts(version, context.vscode);
+    try {
+      await context.vscode.app.windows()[0].locator('.monaco-workbench').waitFor();
+    } catch (error) {
+      await context.artifacts.failure('startup');
+      throw error;
+    }
+    context.ui = createUi(context.vscode.app);
   }, { timeout: 600_000 });
 
   after(() => context.vscode?.close(), { timeout: 60_000 });
