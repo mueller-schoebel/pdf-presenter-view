@@ -3,3 +3,5 @@ media/vendor/
 *.vsix
 .superpowers/
 .vscode/settings.json
+e2e/artifacts/
+.vscode-test/

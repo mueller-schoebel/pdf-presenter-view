@@ -2,20 +2,42 @@
 const Module = require('node:module');
 const path = require('node:path');
 
-const fake = { stuck: false, activeAtCommand: [], panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], globs: [], choose: () => undefined };
+// autoReady: each webview reports "ready" on its own, as a loaded one does.
+// inactive: a new audience panel is not active. noWindow: the window command opens nothing.
+const fake = { autoReady: true, pageCount: 100, inactive: false, noWindow: false, groups: [], closed: [], panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], globs: [], choose: () => undefined };
 
 const uri = (p) => ({ fsPath: p, path: p, toString: () => `file://${p}` });
 
+const tabListeners = new Set();
+
 function activate(panel) {
-  fake.panels.forEach((other) => { other.active = other === panel; });
+  for (const other of fake.panels) {
+    if (other.active === (other === panel)) continue;
+    other.active = other === panel;
+    other.viewStateListeners.forEach((f) => f({ webviewPanel: other }));
+  }
+}
+
+// An event like the ones of VS Code: subscribing returns a disposable.
+const event = (set) => (f) => {
+  set.add(f);
+  return { dispose: () => set.delete(f) };
+};
+
+function openGroup() {
+  const group = { viewColumn: 2 + fake.groups.length, tabs: [] };
+  fake.groups.push(group);
+  setImmediate(() => tabListeners.forEach((f) => f({ opened: [group], closed: [], changed: [] })));
 }
 
 function createPanel(viewType, title, column, options) {
   const disposeHandlers = [];
   let receive = () => {};
+  const viewStateListeners = new Set();
   const panel = {
-    viewType, title, column, options, messages: [], disposed: false, active: false,
-    reveal: () => { if (!fake.stuck) activate(panel); },
+    viewType, title, column, options, messages: [], disposed: false, active: false, viewStateListeners,
+    onDidChangeViewState: event(viewStateListeners),
+    reveal: () => activate(panel),
     webview: {
       html: '',
       cspSource: 'vscode-resource:',
@@ -32,18 +54,20 @@ function createPanel(viewType, title, column, options) {
     },
   };
   fake.panels.push(panel);
-  activate(panel);
+  const audience = viewType.endsWith('audience');
+  if (!(audience && fake.inactive)) activate(panel);
+  if (fake.autoReady) setImmediate(() => receive({ type: 'ready', pageCount: fake.pageCount }));
   return panel;
 }
 
 const vscode = {
-  ViewColumn: { Active: -1, One: 1 },
+  ViewColumn: { Active: -1, Beside: -2, One: 1 },
   Uri: { file: uri, joinPath: (base, ...parts) => uri(path.join(base.fsPath, ...parts)) },
   commands: {
     registerCommand: (name, f) => { fake.registered[name] = f; return { dispose() {} }; },
     executeCommand: async (name) => {
       fake.commands.push(name);
-      fake.activeAtCommand.push(fake.panels.find((p) => p.active)?.viewType);
+      if (name === 'workbench.action.newEmptyEditorWindow' && !fake.noWindow) openGroup();
     },
   },
   window: {
@@ -52,7 +76,13 @@ const vscode = {
     showErrorMessage: (m) => { fake.errors.push(m); },
     showOpenDialog: async () => undefined,
     showQuickPick: async (items) => { fake.picks.push(items); return fake.choose(items); },
-    get tabGroups() { return { activeTabGroup: { activeTab: fake.activeTab } }; },
+    get tabGroups() {
+      return {
+        activeTabGroup: { activeTab: fake.activeTab },
+        onDidChangeTabGroups: event(tabListeners),
+        close: async (group) => { fake.closed.push(group); },
+      };
+    },
   },
   workspace: {
     findFiles: async (...glob) => { fake.globs.push(glob); return fake.files.map(uri); },
@@ -66,11 +96,11 @@ Module._load = function (request, ...rest) {
 };
 
 fake.reset = () => {
-  for (const list of [fake.panels, fake.commands, fake.warnings, fake.errors, fake.picks, fake.files, fake.globs]) list.length = 0;
+  for (const list of [fake.panels, fake.commands, fake.warnings, fake.errors, fake.picks, fake.files, fake.globs, fake.groups, fake.closed]) list.length = 0;
   fake.choose = () => undefined;
   fake.activeTab = undefined;
-  fake.stuck = false;
-  fake.activeAtCommand.length = 0;
+  Object.assign(fake, { autoReady: true, pageCount: 100, inactive: false, noWindow: false });
+  tabListeners.clear();
 };
 fake.uri = uri;
 module.exports = fake;

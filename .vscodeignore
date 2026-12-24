@@ -7,3 +7,6 @@ demo/**
 .gitignore
 **/*.vsix
 .gitattributes
+e2e/**
+.vscode-test/**
+Makefile
