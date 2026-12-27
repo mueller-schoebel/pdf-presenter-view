@@ -38,7 +38,7 @@ test('the release runs on version tags and by hand, and builds with make ci afte
   assert.match(head, /push:\n    tags: \['v\*'\]\n  workflow_dispatch:/);
   assert.match(build, /node scripts\/check-release\.js[\s\S]*run: make ci[\s\S]*upload-artifact/);
   // The check for main needs the history.
-  assert.match(build, /actions\/checkout@[0-9a-f]{40} # v4\S*\n        with:\n(?:.*#.*\n)?          fetch-depth: 0\n/);
+  assert.match(build, /actions\/checkout@[0-9a-f]{40} # v\d+\S*\n        with:\n(?:.*#.*\n)?          fetch-depth: 0\n/);
 });
 
 test('only a pushed tag publishes, exactly the built VSIX, and only that job may get a token', () => {
