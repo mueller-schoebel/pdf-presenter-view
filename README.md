@@ -57,6 +57,7 @@ They work in both windows.
 | Right, Down, Page Down, Space, Enter | Next slide |
 | Left, Up, Page Up | Previous slide |
 | Home, End | First, last slide |
+| Shift+Down, Shift+Up | Scroll a long note down and up (presenter view) |
 | Number, then Enter | Jump to that slide |
 | B or `.` | Black screen on and off |
 | L | Laser pointer on and off. Hold the mouse button to draw. |

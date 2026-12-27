@@ -1,7 +1,7 @@
 import { loadPdf } from './load-pdf.mjs';
 import { createPdfView } from './pdf-view.mjs';
 import { attachLaser } from './laser.mjs';
-import { api, send, fail } from './common.mjs';
+import { api, send, fail, scrollWith } from './common.mjs';
 import { createNotesView } from './notes-view.mjs';
 
 const byId = (id) => document.getElementById(id);
@@ -13,6 +13,8 @@ let startedAt = Date.now();
 let state;
 
 const notesView = createNotesView(byId('notes'));
+// Half the box per press, so that the reader does not lose the line.
+scrollWith((step) => byId('notes').scrollBy(0, step * byId('notes').clientHeight / 2));
 const showNotes = () => notesView.show(state?.index ?? 0, notes, missingFile);
 
 function tick() {

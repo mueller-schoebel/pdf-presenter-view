@@ -39,6 +39,24 @@ module.exports = (scenario) => {
     await ui.ended();
   });
 
+  scenario('Shift+Down and Shift+Up scroll a long note without turning the slide', async ({ ui, slides, vscode }) => {
+    const long = Array.from({ length: 60 }, (_, i) => `Sentence number ${i + 1}.`).join('\n');
+    fs.writeFileSync(path.join(vscode.workspace, 'demo.notes.md'), `# Slide 1\n\n${long}\n`);
+    await ui.startWithF5();
+    await ui.presenting();
+    const { frame } = await ui.view('presenter');
+    const top = () => within('read the scroll position', frame.locator('#notes').evaluate((element) => element.scrollTop));
+    await ui.press('presenter', 'Shift+ArrowDown');
+    await waitUntil(async () => (await top()) > 0, 'the note to scroll down');
+    assert.equal(await ui.counter(), '1 / 3', 'the slide stays');
+    await ui.press('presenter', 'Shift+ArrowUp');
+    await waitUntil(async () => (await top()) === 0, 'the note to scroll back up');
+    await ui.press('presenter', 'ArrowDown');
+    await onSlide(ui, slides, 2);
+    await ui.press('presenter', 'Escape');
+    await ui.ended();
+  });
+
   scenario('an invalid notes file gives a warning without note text', async ({ ui, vscode }) => {
     fs.writeFileSync(path.join(vscode.workspace, 'demo.notes.md'), '# Slide 1\n\nfine\n\n# Slide one\n\nSECRET-SENTENCE\n');
     await ui.startWithF5();

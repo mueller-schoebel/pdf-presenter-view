@@ -36,6 +36,10 @@ test('the notes section says when the notes file is read', () => {
   assert.match(section('Speaker notes'), /UTF-8/);
 });
 
+test('the keys section names the keys that scroll the note', () => {
+  assert.match(section('Keys'), /Shift\+Down, Shift\+Up \| .*note.*presenter/i);
+});
+
 test('the changelog names what a user sees', () => {
   for (const part of [/password-protected/, /virtual workspaces/i]) assert.match(text('CHANGELOG.md'), part);
 });

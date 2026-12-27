@@ -1,6 +1,15 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
+test('Shift+Up and Shift+Down scroll the note, all other keys do not', async () => {
+  const { scrollStep } = await import('../media/keys.mjs');
+  assert.equal(scrollStep('ArrowDown', true), 1);
+  assert.equal(scrollStep('ArrowUp', true), -1);
+  for (const [key, shift] of [['ArrowDown', false], ['ArrowUp', false], ['ArrowRight', true], ['PageDown', true], [' ', true]]) {
+    assert.equal(scrollStep(key, shift), 0, `${shift ? 'Shift+' : ''}${key}`);
+  }
+});
+
 test('Esc ends; on buttons, Enter and Space belong to the button', async () => {
   const { keyToAction, belongsToButton } = await import('../media/keys.mjs');
   assert.equal(keyToAction('Escape', '12').action.type, 'end');
