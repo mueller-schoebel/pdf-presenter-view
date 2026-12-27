@@ -29,7 +29,7 @@ VS Code 1.101.0 or later is required.
 
 ## Speaker notes
 
-Put a text file next to the PDF: the notes for `talk.pdf` are in `talk.notes.md`. A line `# Slide N` starts the notes of slide N.
+Put a text file next to the PDF: the notes for `talk.pdf` are in `talk.notes.md`. A line `# Slide N` starts the notes of slide N. Save the file as UTF-8.
 
 ```markdown
 # Slide 1
@@ -43,9 +43,9 @@ Show the chart first.
 
 - The notes file is read when the presentation starts. After you change it, start the presentation again.
 - Notes are shown as plain text. Markdown is not rendered.
-- A slide without a heading has no note.
-- Any other line that starts with `# ` is an error. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
-- If the file has an error, the presentation starts without notes. A warning names the file and the line.
+- A slide without a heading has no note. Without a notes file, the presenter view names the file it expects.
+- Any other line that starts with `# ` is an error. So is a line that looks like a slide heading, such as `## Slide 2` or `#Slide 2`; `## Detail` and `#tag` are fine. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
+- If the file has an error or is not valid UTF-8, the presentation starts without notes. A warning names the file and the line.
 - Notes are shown in the presenter view only, never in the audience view.
 
 ## Keys

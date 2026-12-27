@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2
+
+- A line such as `## Slide 2` or `#Slide 2` in the notes file is now an error with its line number. Before, its text was silently shown on the previous slide.
+- A notes file that is not valid UTF-8 gives a warning. Before, it was shown garbled.
+- Without a notes file, the presenter view names the file it expects.
+
 ## 0.1.1
 
 - Images in JPEG 2000 format, as scanned PDFs often use, are no longer blank slides.

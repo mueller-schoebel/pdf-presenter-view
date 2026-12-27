@@ -2,12 +2,13 @@
 export function createNotesView(element) {
   let shown;
   return {
-    show(index, notes) {
+    show(index, notes, missingFile) {
       const text = notes[index] ?? '';
-      const key = `${index}:${text}`;
+      const hint = missingFile ? `No file ${missingFile}.` : 'No note for this slide.';
+      const key = `${index}:${text || hint}`;
       if (key === shown) return;
       shown = key;
-      element.textContent = text || 'No note for this slide.';
+      element.textContent = text || hint;
       element.classList.toggle('empty', !text);
       element.scrollTop = 0;
     },

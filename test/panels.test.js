@@ -45,6 +45,16 @@ test('notes go to the presenter only', async () => {
   assert.doesNotMatch(JSON.stringify(audience.messages) + audience.webview.html, /SECRET/);
 });
 
+test('only the presenter learns the name of a missing notes file', async () => {
+  current = openPresentation(context, fake.uri('/a.pdf'), { notesName: 'a.notes.md', notesMissing: true });
+  await current.ready;
+  const [presenter, audience] = fake.panels;
+  presenter.send({ type: 'ready', pageCount: 1 });
+  audience.send({ type: 'ready', pageCount: 1 });
+  assert.equal(presenter.messages.find((m) => m.type === 'deck').missingFile, 'a.notes.md');
+  assert.doesNotMatch(JSON.stringify(audience.messages), /a\.notes\.md/);
+});
+
 test('a reopened audience window shows the current slide', async () => {
   const [presenter, audience] = await run();
   presenter.send({ type: 'ready', pageCount: 3 });

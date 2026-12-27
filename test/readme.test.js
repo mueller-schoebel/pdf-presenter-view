@@ -33,6 +33,7 @@ test('the introduction says who the extension is for', () => {
 
 test('the notes section says when the notes file is read', () => {
   assert.match(section('Speaker notes'), /read when the presentation starts/);
+  assert.match(section('Speaker notes'), /UTF-8/);
 });
 
 test('the changelog names what a user sees', () => {

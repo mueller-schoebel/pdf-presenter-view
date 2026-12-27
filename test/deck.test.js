@@ -17,13 +17,21 @@ function deck({ name = 'talk.pdf', notes } = {}) {
 test('reads the notes file next to the PDF, also for .PDF', async () => {
   for (const name of ['talk.pdf', 'talk.PDF']) {
     const { pdf } = deck({ name, notes: '# Slide 1\none' });
-    assert.deepEqual(await loadDeck(pdf), { pdfPath: pdf, notesName: 'talk.notes.md', notes: { 0: 'one' }, warnings: [] });
+    assert.deepEqual(await loadDeck(pdf), { pdfPath: pdf, notesName: 'talk.notes.md', notes: { 0: 'one' }, notesMissing: false, warnings: [] });
   }
 });
 
-test('no notes file: no notes and no warning', async () => {
+test('no notes file: no notes, no warning, and the deck says that the file is missing', async () => {
   const result = await loadDeck(deck().pdf);
-  assert.deepEqual([result.notes, result.warnings], [{}, []]);
+  assert.deepEqual([result.notes, result.warnings, result.notesMissing], [{}, [], true]);
+});
+
+test('a notes file that is not UTF-8 gives one warning with its name, and no notes', async () => {
+  const latin1 = Buffer.concat([Buffer.from('# Slide 1\nSECRET '), Buffer.from([0xdc, 0x62])]);
+  const result = await loadDeck(deck({ notes: latin1 }).pdf);
+  assert.deepEqual([result.notes, result.notesMissing, result.warnings.length], [{}, false, 1]);
+  assert.match(result.warnings[0], /talk\.notes\.md.*UTF-8/);
+  assert.doesNotMatch(result.warnings[0], /SECRET/);
 });
 
 test('an invalid notes file gives a warning with file and line, and no notes', async () => {
@@ -31,6 +39,7 @@ test('an invalid notes file gives a warning with file and line, and no notes', a
   assert.deepEqual(result.notes, {});
   assert.match(result.warnings[0], /talk\.notes\.md.*line 3/);
   assert.doesNotMatch(result.warnings[0], /SECRET/);
+  assert.equal(result.notesMissing, false);
 });
 
 test('an unreadable notes file gives a warning and no notes', async () => {
@@ -38,7 +47,7 @@ test('an unreadable notes file gives a warning and no notes', async () => {
   fs.mkdirSync(notesPath);
   const result = await loadDeck(pdf);
   assert.match(result.warnings[0], /talk\.notes\.md/);
-  assert.deepEqual(result.notes, {});
+  assert.deepEqual([result.notes, result.notesMissing], [{}, false]);
 });
 
 test('a missing PDF and a file that is not a PDF are rejected', async () => {

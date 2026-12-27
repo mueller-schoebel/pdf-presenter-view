@@ -8,11 +8,12 @@ const byId = (id) => document.getElementById(id);
 const current = byId('current');
 const upcoming = byId('next');
 let notes = [];
+let missingFile;
 let startedAt = Date.now();
 let state;
 
 const notesView = createNotesView(byId('notes'));
-const showNotes = () => notesView.show(state?.index ?? 0, notes);
+const showNotes = () => notesView.show(state?.index ?? 0, notes, missingFile);
 
 function tick() {
   const seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
@@ -36,6 +37,7 @@ try {
   window.addEventListener('message', ({ data }) => {
     if (data.type === 'deck') {
       notes = data.notes;
+      missingFile = data.missingFile;
       startedAt = Date.now() - data.elapsedMs;
       tick();
       showNotes();

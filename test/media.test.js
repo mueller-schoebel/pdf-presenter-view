@@ -22,6 +22,8 @@ test('a note starts at the top after turning and keeps its scroll while pointing
   assert.deepEqual([element.textContent, element.scrollTop], ['also long', 0]);
   view.show(2, ['long']);
   assert.match(element.textContent, /No note/);
+  view.show(2, [], 'talk.notes.md');
+  assert.equal(element.textContent, 'No file talk.notes.md.');
 });
 
 test('the page cache keeps only the current slide and its neighbours', async () => {
