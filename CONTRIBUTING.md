@@ -22,7 +22,7 @@ The project board is for maintainers. You do not need it.
 
 ## Out of scope
 
-Editing slides, rendering Markdown, `.pptx`, animations, video, true full screen, paid features and telemetry. New runtime dependencies need a strong reason.
+See [docs/scope.md](docs/scope.md) for what is in scope and what is not. New runtime dependencies need a strong reason.
 
 ## Bug report
 
