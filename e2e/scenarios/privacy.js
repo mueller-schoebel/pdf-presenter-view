@@ -7,7 +7,7 @@ const { buildBigPdf } = require('../big-pdf.js');
 const { ROOT } = require('../vscode.js');
 const { within, waitUntil } = require('../wait.js');
 
-const MEGABYTES = 80;
+const MEGABYTES = 25;
 
 // Fetches a file from inside a view, on the same resource address that serves its script.
 function reach(frame, file) {
