@@ -4,7 +4,7 @@ Thank you for helping. The rules of the project are in [AGENTS.md](AGENTS.md). T
 
 ## Requirements
 
-- Node.js 22 or later, `make` and `git`
+- Node.js 22.13 or later, `make` and `git`
 - On Linux, `xvfb` for the end-to-end run
 
 ## Setup

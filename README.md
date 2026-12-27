@@ -78,9 +78,11 @@ No telemetry and no network access while running. The extension runs no code fro
 
 ## What is tested
 
-Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-intel`, each with VS Code 1.101.0 and the newest stable version. They drive real VS Code windows, on Linux on a virtual display.
+Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-intel`, each with VS Code 1.101.0 and the newest stable version. They drive real VS Code windows, on Linux on a virtual display. One short run installs the packaged VSIX file.
 
 One more run, automated and only once, on 2026-12-27: Windows 11, VS Code 1.151.1, remote "WSL: Ubuntu", with the content of the packaged VSIX. All 15 end-to-end scenarios of that day passed. Scenarios and changes added later did not run there.
+
+Also automated and only once, on 2026-12-27: on Linux (WSL 2, virtual display) with VS Code 1.101.0 and 1.151.1, the packaged VSIX and the PDF viewer extension `tomoki1207.pdf` 1.2.2 installed. With the PDF open in that viewer, the presentation started with F5 (focus in the viewer or in the Explorer) and with the play button. In both versions, the first opening after the start showed the file as text; the viewer appeared after closing and opening it again. Other viewers are untested.
 
 Not tested, neither by CI nor by a person:
 
@@ -92,7 +94,7 @@ Not tested, neither by CI nor by a person:
 
 ## Development
 
-Node.js 22 or later is required. `make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/` and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus.
+Node.js 22.13 or later is required. `make ci` runs the unit tests, the packaging and the end-to-end run. `make e2e` packages the VSIX file and runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/` and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus.
 
 For development, run `make setup` once, then press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes. How a release is made is described in [docs/releasing.md](docs/releasing.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 

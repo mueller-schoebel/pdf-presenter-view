@@ -22,11 +22,12 @@ test('every xref offset points at its object', () => {
 
 test('PDF.js reads three 16:9 slides', async () => {
   const pdfjs = await import('pdfjs-dist/legacy/build/pdf.mjs');
-  const doc = await pdfjs.getDocument({ data: new Uint8Array(committed), verbosity: 0 }).promise;
+  const loading = pdfjs.getDocument({ data: new Uint8Array(committed), verbosity: 0 });
+  const doc = await loading.promise;
   assert.equal(doc.numPages, 3);
   const { width, height } = (await doc.getPage(1)).getViewport({ scale: 1 });
   assert.equal(width / height, 16 / 9);
-  await doc.destroy();
+  await loading.destroy();
 });
 
 test('the demo notes are valid and fit the deck', () => {
