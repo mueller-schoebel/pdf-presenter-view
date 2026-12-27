@@ -3,7 +3,7 @@ const { within, waitUntil } = require('./wait.js');
 
 const PLAY = '.editor-actions [aria-label^="Start Presentation"]';
 
-function createUi(app) {
+function createUi(app, { keyTimeout = 15_000, closeGrace = 5_000 } = {}) {
   const main = app.windows()[0];
 
   // All views with this role, in all windows. A view is a webview frame.
@@ -40,7 +40,16 @@ function createUi(app) {
 
   async function press(role, ...keys) {
     const { page } = await focusView(role);
-    for (const key of keys) await within(`press ${key} in the ${role} window`, page.keyboard.press(key));
+    for (const key of keys) await pressKey(page, role, key);
+  }
+
+  // Esc closes the view that receives the key, and then the press may never be acknowledged.
+  // The caller checks the effect with ended().
+  async function pressKey(page, role, key) {
+    const step = `press ${key} in the ${role} window`;
+    if (key !== 'Escape') return within(step, page.keyboard.press(key), keyTimeout);
+    await within(step, page.keyboard.press(key), closeGrace)
+      .catch((error) => console.log(`${error.message}; the key may have closed its own view.`));
   }
 
   // A small grey copy of the slide canvas, independent of the window size.
