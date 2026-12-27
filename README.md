@@ -82,6 +82,8 @@ Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-int
 
 One more run, automated and only once, on 2026-12-27: Windows 11, VS Code 1.151.1, remote "WSL: Ubuntu", with the content of the packaged VSIX. All 15 end-to-end scenarios of that day passed. Scenarios and changes added later did not run there.
 
+Also automated and only once, on 2026-12-27: on Linux (WSL 2, virtual display) with VS Code 1.101.0 and 1.151.1, the packaged VSIX and the PDF viewer extension `tomoki1207.pdf` 1.2.2 installed. With the PDF open in that viewer, the presentation started with F5 (focus in the viewer or in the Explorer) and with the play button. Other viewers are untested.
+
 Not tested, neither by CI nor by a person:
 
 - a real projector or a second screen
