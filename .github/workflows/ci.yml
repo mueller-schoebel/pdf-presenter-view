@@ -3,6 +3,9 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Weekly, so that a new VS Code is tested even when nothing changes here.
+  schedule:
+    - cron: '23 5 * * 1'
 permissions:
   contents: read
 jobs:

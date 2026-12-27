@@ -8,6 +8,11 @@ test('CI runs make ci on Linux, Windows and macOS', () => {
   assert.match(workflow, /run: .*make ci/);
 });
 
+test('make ci also runs once a week, against the newest VS Code of that day', () => {
+  const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8').replace(/\r\n/g, '\n');
+  assert.match(workflow, /^ {2}schedule:\n {4}- cron: '\d+ \d+ \* \* \d'$/m);
+});
+
 test('make ci includes the end-to-end run, and CI limits its time and keeps what it shows', () => {
   const makefile = fs.readFileSync('Makefile', 'utf8');
   assert.match(makefile, /^ci:.* e2e( |$)/m);
