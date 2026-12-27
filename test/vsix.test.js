@@ -40,6 +40,12 @@ test('the manifest has what the Marketplace page needs', () => {
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
 });
 
+test('virtual workspaces are declared as unsupported, with a reason', () => {
+  const { supported, description } = manifest.capabilities.virtualWorkspaces;
+  assert.equal(supported, false);
+  assert.match(description, /files on disk/);
+});
+
 test('README images exist, and the changelog names this version', () => {
   const images = [...fs.readFileSync('README.md', 'utf8').matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((match) => match[1]);
   assert.ok(images.length >= 2, 'screenshots');
