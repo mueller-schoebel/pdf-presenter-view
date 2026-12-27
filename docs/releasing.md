@@ -6,9 +6,8 @@ A tag `vX.Y.Z` starts `.github/workflows/release.yml`. It checks that the tag ma
 
 Checked on 2026-12-27:
 
-- Version 0.1.0 is on the [Marketplace](https://marketplace.visualstudio.com/items?itemName=mueller-schoebel.pdf-presenter-view).
-- The `build` job of this workflow built the VSIX for tag `v0.1.0`. That file was uploaded by hand, and the `publish` job was rejected.
-- **Not tested yet:** publishing with OIDC.
+- Version 0.1.1 is on the [Marketplace](https://marketplace.visualstudio.com/items?itemName=mueller-schoebel.pdf-presenter-view). It was published with OIDC on 2026-12-27, by the `publish` job of this workflow for tag `v0.1.1`.
+- Version 0.1.0 was uploaded by hand: the `build` job built the VSIX for tag `v0.1.0`, and the `publish` job was rejected.
 
 ## How publishing signs in
 
@@ -18,7 +17,7 @@ Checked on 2026-12-27:
 - The same VS Code page says that global Personal Access Tokens in Azure DevOps are retired on 2027-01-27.
 - `vsce` is pinned to 4.1.1. It needs Node.js 22, and `vsce publish --help` lists `--oidc`.
 
-## Once, before the first publish with OIDC
+## Once: set up publishing with OIDC
 
 Only a person can do this.
 
@@ -34,7 +33,7 @@ Publishing also needs a trusted publishing policy. Open <https://marketplace.vis
 | Workflow | `release.yml` |
 | Environment | `marketplace` |
 
-Check: the Trusted Publishing page lists the policy with these values. Its last use stays empty until the first publish with OIDC.
+Check: the Trusted Publishing page lists the policy with these values.
 
 ## Each release
 
