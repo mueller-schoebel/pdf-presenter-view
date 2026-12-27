@@ -25,3 +25,14 @@ test('without a scroller Shift+Down turns the slide; with one it scrolls instead
   press('ArrowDown');
   assert.deepEqual(sent.splice(0), [{ type: 'next' }]);
 });
+
+test('a click drops typed digits, and a held B sends one toggle', async () => {
+  await import('../media/common.mjs');
+  press('3');
+  listeners.pointerdown();
+  press('Enter');
+  assert.deepEqual(sent.splice(0), [{ type: 'next' }]);
+  press('b');
+  assert.equal(press('b', { repeat: true }), true);
+  assert.deepEqual(sent.splice(0), [{ type: 'black' }]);
+});
