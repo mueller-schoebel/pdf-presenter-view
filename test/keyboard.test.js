@@ -13,10 +13,11 @@ function press(key, more = {}) {
   return prevented;
 }
 
-test('without a scroller Shift+Down turns the slide; with one it scrolls instead', async () => {
+test('Shift+Down and Shift+Up never turn a slide: without a scroller they ask for a scroll', async () => {
   const { scrollWith } = await import('../media/common.mjs');
-  press('ArrowDown', { shiftKey: true });
-  assert.deepEqual(sent.splice(0), [{ type: 'next' }]);
+  assert.equal(press('ArrowDown', { shiftKey: true }), true);
+  press('ArrowUp', { shiftKey: true });
+  assert.deepEqual(sent.splice(0), [{ type: 'scroll', step: 1 }, { type: 'scroll', step: -1 }]);
   const steps = [];
   scrollWith((step) => steps.push(step));
   assert.equal(press('ArrowDown', { shiftKey: true }), true);

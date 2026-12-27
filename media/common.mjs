@@ -5,15 +5,15 @@ import { failureReason } from './failure.mjs';
 export const api = acquireVsCodeApi();
 export const send = (action) => api.postMessage(action);
 
-// Only the presenter has something to scroll.
-let scroll;
+// Only the presenter has something to scroll. The audience view asks the host to pass it on.
+let scroll = (step) => send({ type: 'scroll', step });
 export const scrollWith = (scroller) => { scroll = scroller; };
 
 const keys = createKeyReader();
 window.addEventListener('pointerdown', () => keys.clear(), true);
 window.addEventListener('keydown', (event) => {
   if (event.ctrlKey || event.metaKey || event.altKey || belongsToButton(event.key, event.target.tagName)) return;
-  const step = scroll && scrollStep(event.key, event.shiftKey);
+  const step = scrollStep(event.key, event.shiftKey);
   if (step) {
     keys.clear();
     event.preventDefault();

@@ -30,6 +30,8 @@ test('a notes file that is not UTF-8 gives one warning with its name, and no not
   const latin1 = Buffer.concat([Buffer.from('# Slide 1\nSECRET '), Buffer.from([0xdc, 0x62])]);
   const result = await loadDeck(deck({ notes: latin1 }).pdf);
   assert.deepEqual([result.notes, result.notesMissing, result.warnings.length], [{}, false, 1]);
+  assert.match(result.notesProblem, /talk\.notes\.md.*UTF-8/);
+  assert.doesNotMatch(result.notesProblem, /SECRET/);
   assert.match(result.warnings[0], /talk\.notes\.md.*UTF-8/);
   assert.doesNotMatch(result.warnings[0], /SECRET/);
 });
@@ -38,6 +40,8 @@ test('an invalid notes file gives a warning with file and line, and no notes', a
   const result = await loadDeck(deck({ notes: '# Slide 1\nSECRET\n# Slide 1\n' }).pdf);
   assert.deepEqual(result.notes, {});
   assert.match(result.warnings[0], /talk\.notes\.md.*line 3/);
+  assert.match(result.notesProblem, /talk\.notes\.md.*line 3/);
+  assert.doesNotMatch(result.notesProblem, /SECRET/);
   assert.doesNotMatch(result.warnings[0], /SECRET/);
   assert.equal(result.notesMissing, false);
 });
@@ -48,6 +52,7 @@ test('an unreadable notes file gives a warning and no notes', async () => {
   const result = await loadDeck(pdf);
   assert.match(result.warnings[0], /talk\.notes\.md/);
   assert.deepEqual([result.notes, result.notesMissing], [{}, false]);
+  assert.match(result.notesProblem, /Could not read talk\.notes\.md/);
 });
 
 test('a missing PDF and a file that is not a PDF are rejected', async () => {

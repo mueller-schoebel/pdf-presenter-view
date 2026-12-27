@@ -55,6 +55,32 @@ test('only the presenter learns the name of a missing notes file', async () => {
   assert.doesNotMatch(JSON.stringify(audience.messages), /a\.notes\.md/);
 });
 
+test('only the presenter learns why the notes file was not used, also after a timer reset', async () => {
+  const notesProblem = 'a.notes.md, line 5: bad heading.';
+  current = openPresentation(context, fake.uri('/a.pdf'), { notesName: 'a.notes.md', notesProblem });
+  await current.ready;
+  const [presenter, audience] = fake.panels;
+  presenter.send({ type: 'ready', pageCount: 1 });
+  audience.send({ type: 'ready', pageCount: 1 });
+  const count = () => presenter.messages.filter((m) => m.type === 'deck').length;
+  const before = count();
+  presenter.send({ type: 'resetTimer' });
+  assert.equal(count(), before + 1);
+  for (const deck of presenter.messages.filter((m) => m.type === 'deck')) assert.equal(deck.notesProblem, notesProblem);
+  assert.doesNotMatch(JSON.stringify(audience.messages), /a\.notes\.md/);
+});
+
+test('a scroll key in the audience window scrolls the presenter and turns nothing', async () => {
+  const [presenter, audience] = await run();
+  presenter.send({ type: 'ready', pageCount: 3 });
+  audience.send({ type: 'ready', pageCount: 3 });
+  const before = audience.messages.length;
+  audience.send({ type: 'scroll', step: 1 });
+  assert.deepEqual(presenter.messages.at(-1), { type: 'scroll', step: 1 });
+  assert.equal(audience.messages.length, before);
+  assert.equal(lastState(presenter).index, 0);
+});
+
 test('a reopened audience window shows the current slide', async () => {
   const [presenter, audience] = await run();
   presenter.send({ type: 'ready', pageCount: 3 });

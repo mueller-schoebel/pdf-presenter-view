@@ -45,7 +45,7 @@ Show the chart first.
 - Notes are shown as plain text. Markdown is not rendered.
 - A slide without a heading has no note. Without a notes file, the presenter view names the file it expects.
 - Any other line that starts with `# ` is an error. So is a line that looks like a slide heading, such as `## Slide 2` or `#Slide 2`; `## Detail` and `#tag` are fine. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
-- If the file has an error or is not valid UTF-8, the presentation starts without notes. A warning names the file and the line.
+- If the file has an error or is not valid UTF-8, the presentation starts without notes. A warning names the file and the line, and the presenter view says so on every slide.
 - Notes are shown in the presenter view only, never in the audience view.
 
 ## Keys
@@ -57,8 +57,8 @@ They work in both windows.
 | Right, Down, Page Down, Space, Enter | Next slide |
 | Left, Up, Page Up | Previous slide |
 | Home, End | First, last slide |
-| Shift+Down, Shift+Up | Scroll a long note down and up (presenter view) |
-| Number, then Enter | Jump to that slide. Typed digits are dropped after 5 seconds or on a click. |
+| Shift+Down, Shift+Up | Scroll a long note down and up in the presenter view, from either window |
+| Number, then Enter | Jump to that slide. Typed digits are dropped after 5 seconds or on a click. A held Enter jumps once. |
 | B or `.` | Black screen on and off |
 | L | Laser pointer on and off. Hold the mouse button to draw. |
 | Esc | End the presentation |

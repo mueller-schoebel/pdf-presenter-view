@@ -4,9 +4,11 @@
 
 - Typed digits are dropped after 5 seconds and on a click, so a stray digit no longer turns a later Enter into a jump.
 - A held B, `.` or L key toggles once.
-- Shift+Down and Shift+Up scroll a long note in the presenter view. Before, the keyboard could not reach the end of it.
+- Holding Enter after a number jumps once. Before, it went on past the target slide.
+- Shift+Down and Shift+Up scroll a long note in the presenter view, from either window, and never turn a slide. Before, the keyboard could not reach the end of a note.
 - A line such as `## Slide 2` or `#Slide 2` in the notes file is now an error with its line number. Before, its text was silently shown on the previous slide.
 - A notes file that is not valid UTF-8 gives a warning. Before, it was shown garbled.
+- A notes file that cannot be used is named in the presenter view on every slide. Before, only a notification said so, and each slide looked as if it had no note.
 - Without a notes file, the presenter view names the file it expects.
 
 ## 0.1.1
