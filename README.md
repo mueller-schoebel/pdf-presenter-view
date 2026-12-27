@@ -9,7 +9,7 @@ Present PDF slides from VS Code. You get a presenter view with speaker notes, th
 ## Install
 
 - In VS Code, open the Extensions view and search for **PDF Presenter View** by `mueller-schoebel`.
-- Or install a VSIX file: `code --install-extension pdf-presenter-view-<version>.vsix`.
+- Or build the VSIX file from this repository with `make setup package`, then run `code --install-extension pdf-presenter-view-<version>.vsix`.
 
 VS Code 1.101.0 or later is required.
 
@@ -18,6 +18,13 @@ VS Code 1.101.0 or later is required.
 - Open a PDF and press F5 or the play button, or right-click it in the Explorer and choose **Start Presentation**.
 - Or run **PDF Presenter View: Start Presentation** from the Command Palette. With no PDF tab active, it lists the PDF files of your workspace, newest first.
 - Drag the audience window to the projector and maximize it.
+
+## Before your talk
+
+- Use extended display mode. With mirrored displays the audience sees your presenter view, notes included.
+- In a video call, share only the audience window, not your whole screen.
+- Silence notifications, in your system and in VS Code (**Notifications: Toggle Do Not Disturb Mode**).
+- Try your setup with the real screen and clicker.
 
 ## Speaker notes
 
@@ -62,6 +69,7 @@ For a presentation clicker the extension accepts Page Up, Page Down and `.`. No 
 - No animations, transitions, video or audio. Slides are static pages.
 - Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
 - It needs files on disk. Virtual workspaces are not supported.
+- A damaged or password-protected PDF cannot be shown. You get an error message.
 
 ## Privacy
 
@@ -71,20 +79,20 @@ No telemetry and no network access while running. The extension runs no code fro
 
 Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-intel`, each with VS Code 1.101.0 and the newest stable version. They drive real VS Code windows, on Linux on a virtual display.
 
+One more run, automated and only once, on 2026-12-27: Windows 11, VS Code 1.151.1, remote "WSL: Ubuntu", with the content of the packaged VSIX. All 15 end-to-end scenarios of that day passed. Scenarios and changes added later did not run there.
+
 Not tested, neither by CI nor by a person:
 
 - a real projector or a second screen
 - a physical presentation clicker (CI sends the same keys)
 - Apple Silicon Macs
-- Remote development (WSL, SSH, containers), Codespaces and VS Code for the Web
+- Remote development with SSH or containers, Codespaces and VS Code for the Web
 - Restricted Mode
-
-Try your setup before your talk.
 
 ## Development
 
 Node.js 22 or later is required. `make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/` and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus.
 
-For development, press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes. How a release is made is described in [docs/releasing.md](docs/releasing.md).
+For development, run `make setup` once, then press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes. How a release is made is described in [docs/releasing.md](docs/releasing.md). To contribute, read [CONTRIBUTING.md](CONTRIBUTING.md).
 
 A project by [Müller & Schoebel Digital Partner](https://github.com/mueller-schoebel). MIT license. Licenses of bundled software are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
