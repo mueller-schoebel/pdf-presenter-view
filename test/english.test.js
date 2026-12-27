@@ -9,7 +9,7 @@ const list = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap((entr
   if (!entry.isDirectory()) return [file];
   return entry.name === 'vendor' ? [] : list(file);
 });
-const SHIPPED = ['package.json', 'extension.js', 'README.md', ...list('lib'), ...list('media'), ...list('demo')];
+const SHIPPED = ['package.json', 'extension.js', 'README.md', 'CHANGELOG.md', ...list('lib'), ...list('media'), ...list('demo')];
 
 const AUTHOR = 'Müller & Schoebel';
 const UMLAUT = /[äöüÄÖÜß]/;
