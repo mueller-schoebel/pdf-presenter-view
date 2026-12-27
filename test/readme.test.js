@@ -33,6 +33,19 @@ test('the introduction says who the extension is for', () => {
 
 test('the notes section says when the notes file is read', () => {
   assert.match(section('Speaker notes'), /read when the presentation starts/);
+  assert.match(section('Speaker notes'), /UTF-8/);
+});
+
+test('the keys section names the keys that scroll the note', () => {
+  assert.match(section('Keys'), /Shift\+Down, Shift\+Up \| .*note.*presenter/i);
+});
+
+test('the limits say that links in slides cannot be clicked', () => {
+  assert.match(section('Limits'), /links .*cannot be clicked/i);
+});
+
+test('the limits say when the audience window keeps its tab bar, and what to do', () => {
+  assert.match(section('Limits'), /no VS Code window has the focus[\s\S]*tab bar[\s\S]*Toggle Window Compact Mode/);
 });
 
 test('the changelog names what a user sees', () => {

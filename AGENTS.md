@@ -24,7 +24,7 @@ A small open-source VS Code extension that presents PDF slides. It is a showcase
 - English everywhere in the repository (simple, short sentences). Translate a touched file completely. Check: `test/english.test.js` finds umlauts and common German words in tracked files.
 - One branch per change, pull request into `main`, no direct pushes to `main`, no force pushes. Conventional Commits. Check: a GitHub ruleset (not in `make ci`) asks for a pull request and green CI and forbids force pushes to `main`. Branch names and commit messages have no check.
 - `make ci` is the single gate, locally and in CI. Check: `test/ci.test.js`.
-- No secrets in the repository or in logs. No check.
+- No secrets in the repository or in logs. Check: in part, GitHub secret scanning with push protection for token formats it knows (a repository setting, not in `make ci`).
 - Before you say "done": run `make ci` and report the real result. No check.
 
 ## Agent work (maintainers)

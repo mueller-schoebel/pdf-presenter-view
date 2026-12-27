@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.2
+
+- Typed digits are dropped after 5 seconds and on a click, so a stray digit no longer turns a later Enter into a jump.
+- A held B, `.` or L key toggles once.
+- Shift+Down and Shift+Up scroll a long note in the presenter view. Before, the keyboard could not reach the end of it.
+- A line such as `## Slide 2` or `#Slide 2` in the notes file is now an error with its line number. Before, its text was silently shown on the previous slide.
+- A notes file that is not valid UTF-8 gives a warning. Before, it was shown garbled.
+- Without a notes file, the presenter view names the file it expects.
+
 ## 0.1.1
 
 - Images in JPEG 2000 format, as scanned PDFs often use, are no longer blank slides.

@@ -1,6 +1,44 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 
+test('Shift+Up and Shift+Down scroll the note, all other keys do not', async () => {
+  const { scrollStep } = await import('../media/keys.mjs');
+  assert.equal(scrollStep('ArrowDown', true), 1);
+  assert.equal(scrollStep('ArrowUp', true), -1);
+  for (const [key, shift] of [['ArrowDown', false], ['ArrowUp', false], ['ArrowRight', true], ['PageDown', true], [' ', true]]) {
+    assert.equal(scrollStep(key, shift), 0, `${shift ? 'Shift+' : ''}${key}`);
+  }
+});
+
+test('typed digits are dropped after a few seconds and on clear', async () => {
+  const { createKeyReader } = await import('../media/keys.mjs');
+  let time = 100_000;
+  const reader = createKeyReader(() => time);
+  const read = (key) => reader.read(key).action;
+  read('1');
+  time += 4_000;
+  read('2'); // each digit starts the wait again
+  time += 4_000;
+  assert.deepEqual(read('Enter'), { type: 'goto', page: 12 });
+  read('3');
+  time += 6_000;
+  assert.deepEqual(read('Enter'), { type: 'next' });
+  read('3');
+  reader.clear();
+  assert.deepEqual(read('Enter'), { type: 'next' });
+});
+
+test('a held B, period or L key toggles once; a held arrow keeps turning', async () => {
+  const { createKeyReader } = await import('../media/keys.mjs');
+  const reader = createKeyReader();
+  for (const key of ['b', '.', 'L']) {
+    assert.ok(reader.read(key).action, key);
+    assert.deepEqual(reader.read(key, true), { action: null, used: true }, key);
+  }
+  assert.deepEqual(reader.read('ArrowRight', true), { action: { type: 'next' }, used: true });
+  assert.deepEqual(reader.read('x'), { action: null, used: false });
+});
+
 test('Esc ends; on buttons, Enter and Space belong to the button', async () => {
   const { keyToAction, belongsToButton } = await import('../media/keys.mjs');
   assert.equal(keyToAction('Escape', '12').action.type, 'end');
@@ -22,6 +60,8 @@ test('a note starts at the top after turning and keeps its scroll while pointing
   assert.deepEqual([element.textContent, element.scrollTop], ['also long', 0]);
   view.show(2, ['long']);
   assert.match(element.textContent, /No note/);
+  view.show(2, [], 'talk.notes.md');
+  assert.equal(element.textContent, 'No file talk.notes.md.');
 });
 
 test('the page cache keeps only the current slide and its neighbours', async () => {

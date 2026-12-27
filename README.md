@@ -29,7 +29,7 @@ VS Code 1.101.0 or later is required.
 
 ## Speaker notes
 
-Put a text file next to the PDF: the notes for `talk.pdf` are in `talk.notes.md`. A line `# Slide N` starts the notes of slide N.
+Put a text file next to the PDF: the notes for `talk.pdf` are in `talk.notes.md`. A line `# Slide N` starts the notes of slide N. Save the file as UTF-8.
 
 ```markdown
 # Slide 1
@@ -43,9 +43,9 @@ Show the chart first.
 
 - The notes file is read when the presentation starts. After you change it, start the presentation again.
 - Notes are shown as plain text. Markdown is not rendered.
-- A slide without a heading has no note.
-- Any other line that starts with `# ` is an error. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
-- If the file has an error, the presentation starts without notes. A warning names the file and the line.
+- A slide without a heading has no note. Without a notes file, the presenter view names the file it expects.
+- Any other line that starts with `# ` is an error. So is a line that looks like a slide heading, such as `## Slide 2` or `#Slide 2`; `## Detail` and `#tag` are fine. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
+- If the file has an error or is not valid UTF-8, the presentation starts without notes. A warning names the file and the line.
 - Notes are shown in the presenter view only, never in the audience view.
 
 ## Keys
@@ -57,7 +57,8 @@ They work in both windows.
 | Right, Down, Page Down, Space, Enter | Next slide |
 | Left, Up, Page Up | Previous slide |
 | Home, End | First, last slide |
-| Number, then Enter | Jump to that slide |
+| Shift+Down, Shift+Up | Scroll a long note down and up (presenter view) |
+| Number, then Enter | Jump to that slide. Typed digits are dropped after 5 seconds or on a click. |
 | B or `.` | Black screen on and off |
 | L | Laser pointer on and off. Hold the mouse button to draw. |
 | Esc | End the presentation |
@@ -67,8 +68,8 @@ For a presentation clicker the extension accepts Page Up, Page Down and `.`. No 
 ## Limits
 
 - The audience window keeps its title bar. There is no true full screen mode in the extension.
-- The extension makes the audience window compact. If the new window does not get the focus, this step may be skipped, sometimes without a warning.
-- No animations, transitions, video or audio. Slides are static pages.
+- The extension makes the audience window compact. If no VS Code window has the focus at that moment, or the new window does not get it, this step is skipped, sometimes without a warning, and the audience window keeps its tab bar. To hide it, click into the audience window and run **View: Toggle Window Compact Mode** from the Command Palette.
+- No animations, transitions, video or audio. Slides are static pages, and links in them cannot be clicked.
 - Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
 - It needs files on disk. Virtual workspaces are not supported.
 - A damaged or password-protected PDF cannot be shown. You get an error message.

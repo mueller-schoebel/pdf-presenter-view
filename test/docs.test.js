@@ -29,3 +29,9 @@ test('every relative link in the documents has a target', () => {
       .map(([, target]) => `${file}: ${target}`));
   assert.deepEqual(broken, []);
 });
+
+test('docs/releasing.md records the publish with OIDC and no longer calls it untested', () => {
+  const releasing = text('docs/releasing.md');
+  assert.match(releasing, /0\.1\.1 .*published with OIDC.*2026-12-27|2026-12-27.*0\.1\.1 .*published with OIDC/);
+  assert.doesNotMatch(releasing, /Not tested yet|before the first publish|until the first publish/i);
+});

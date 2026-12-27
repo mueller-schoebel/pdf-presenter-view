@@ -27,6 +27,11 @@ for (const [name, text, line] of [
   ['slide number 0', '# Slide 0\n', 1],
   ['a number beyond safe integers', '# Slide 99999999999999999999\n', 1],
   ['a duplicate slide number', '# Slide 1\nSECRET\n# Slide 1\n', 3],
+  ['a level 2 slide heading', '# Slide 1\nSECRET\n## Slide 2\n', 3],
+  ['a slide heading without a space', '# Slide 1\n#Slide 2 SECRET\n', 2],
+  ['a slide heading in lower case', '# Slide 1\n# slide 2\n', 2],
+  ['an indented slide heading', '# Slide 1\n  ###slide2\n', 2],
+  ['a mistyped first heading', '## SLIDE 1\nSECRET\n', 1],
 ]) {
   test(`rejects ${name} with the line number and without note text`, () => {
     assert.throws(() => parseNotes(text), (error) => {
