@@ -40,6 +40,10 @@ test('the keys section names the keys that scroll the note', () => {
   assert.match(section('Keys'), /Shift\+Down, Shift\+Up \| .*note.*presenter/i);
 });
 
+test('the limits say that links in slides cannot be clicked', () => {
+  assert.match(section('Limits'), /links .*cannot be clicked/i);
+});
+
 test('the changelog names what a user sees', () => {
   for (const part of [/password-protected/, /virtual workspaces/i]) assert.match(text('CHANGELOG.md'), part);
 });
