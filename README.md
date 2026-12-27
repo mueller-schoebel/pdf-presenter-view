@@ -2,14 +2,15 @@
 
 Present PDF slides from VS Code. You get a presenter view with speaker notes, the next slide and a timer. The audience gets its own window with the slide only. A laser pointer can draw.
 
+For people who give talks or teach with PDF slides and want to present them from VS Code.
+
 ![Presenter view: current slide, speaker note, next slide, timer and buttons](docs/images/presenter.png)
 
 ![Audience window: the slide only](docs/images/audience.png)
 
 ## Install
 
-- In VS Code, open the Extensions view and search for **PDF Presenter View** by `mueller-schoebel`.
-- Or build the VSIX file from this repository with `make setup package`, then run `code --install-extension pdf-presenter-view-<version>.vsix`.
+In VS Code, open the Extensions view and search for **PDF Presenter View** by `mueller-schoebel`. Or install it from the [Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=mueller-schoebel.pdf-presenter-view).
 
 VS Code 1.101.0 or later is required.
 
@@ -40,6 +41,7 @@ Say hello.
 Show the chart first.
 ```
 
+- The notes file is read when the presentation starts. After you change it, start the presentation again.
 - Notes are shown as plain text. Markdown is not rendered.
 - A slide without a heading has no note.
 - Any other line that starts with `# ` is an error. So are a slide number that appears twice, `# Slide 0` and text before the first heading.
