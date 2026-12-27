@@ -1,26 +1,8 @@
 // Draws PDF pages to fit a container; neighbouring pages are rendered ahead.
-import * as pdfjs from './vendor/pdf.min.mjs';
-import * as worker from './vendor/pdf.worker.min.mjs';
 import { createPageCache } from './page-cache.mjs';
-import { fetchPdf } from './fetch-pdf.mjs';
 
-// No Web Worker: webviews only allow loading it with tricks, so pdf.js uses this module.
-globalThis.pdfjsWorker = worker;
-
-export async function loadPdf(pdfUrl) {
-  const data = await fetchPdf(pdfUrl);
-  // Character maps and standard fonts for PDFs that do not embed them.
-  const vendor = (folder) => new URL(`./vendor/${folder}/`, import.meta.url).href;
-  return pdfjs.getDocument({
-    data,
-    isEvalSupported: false,
-    cMapUrl: vendor('cmaps'),
-    cMapPacked: true,
-    standardFontDataUrl: vendor('standard_fonts'),
-  }).promise;
-}
-
-export function createPdfView(container, doc, onPaint = () => {}) {
+// onStatus tells after each attempt whether the slide could be drawn.
+export function createPdfView(container, doc, onPaint = () => {}, onStatus = () => {}) {
   const canvas = document.createElement('canvas');
   container.prepend(canvas);
   const cache = createPageCache((index) => renderPage(index, container.clientWidth, container.clientHeight));
@@ -44,6 +26,15 @@ export function createPdfView(container, doc, onPaint = () => {}) {
   // Size and resolution are part of the key (for example after a monitor change).
   const variant = () => `${container.clientWidth}x${container.clientHeight}@${window.devicePixelRatio || 1}`;
 
+  function draw({ buffer, width, height }) {
+    canvas.width = buffer.width;
+    canvas.height = buffer.height;
+    canvas.style.width = `${width}px`;
+    canvas.style.height = `${height}px`;
+    canvas.getContext('2d').drawImage(buffer, 0, 0);
+    onPaint();
+  }
+
   async function show(index) {
     shown = Math.max(0, Math.min(doc.numPages - 1, index));
     const request = ++requested;
@@ -51,17 +42,23 @@ export function createPdfView(container, doc, onPaint = () => {}) {
     const current = variant();
     const key = `${shown}:${current}`;
     if (key === painted) return;
-    const { buffer, width, height } = await cache.get(shown, current);
+    const slide = shown;
+    let page;
+    try {
+      page = await cache.get(slide, current);
+    } catch (error) {
+      if (request === requested) console.error(`Slide ${slide + 1} could not be shown: ${error.message}`);
+    }
     if (request !== requested) return; // the page was turned meanwhile
-    painted = key;
-    canvas.width = buffer.width;
-    canvas.height = buffer.height;
-    canvas.style.width = `${width}px`;
-    canvas.style.height = `${height}px`;
-    canvas.getContext('2d').drawImage(buffer, 0, 0);
-    onPaint();
+    painted = key; // also after a failure, so that going back paints again
+    container.classList.toggle('failed', !page);
+    if (page) draw(page);
+    // Never leave the previous slide on screen.
+    else canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    onStatus(slide, !page);
     for (const next of [shown + 1, shown - 1]) {
-      if (next >= 0 && next < doc.numPages) cache.get(next, current);
+      // A failure here is reported when the slide is shown: it is not cached.
+      if (next >= 0 && next < doc.numPages) cache.get(next, current).catch(() => {});
     }
     cache.keepAround(shown);
   }

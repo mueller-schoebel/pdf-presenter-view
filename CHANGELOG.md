@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1
+
+- The views can no longer read the folder of the PDF, which holds the notes file. The extension reads the PDF and passes it to them.
+- A slide that cannot be rendered no longer leaves the previous slide on screen. The presenter view shows an error, the audience view stays black.
+
 ## 0.1.0
 
 First release.

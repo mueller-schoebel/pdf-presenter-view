@@ -36,15 +36,10 @@ test('the page cache keeps only the current slide and its neighbours', async () 
   assert.equal(rendered.filter((i) => i === 5).length, 2);
 });
 
-test('a PDF that cannot be loaded reports the status', async () => {
-  const { fetchPdf } = await import('../media/fetch-pdf.mjs');
-  await assert.rejects(fetchPdf('x', async () => ({ ok: false, status: 404 })), /404/);
-});
-
 test('a view reports why the PDF cannot be shown, in clear words', async () => {
   const { failureReason } = await import('../media/failure.mjs');
   const error = (name, message) => Object.assign(new Error(message), { name });
   assert.equal(failureReason(error('PasswordException', 'No password given')), 'The PDF is password-protected.');
   assert.equal(failureReason(error('InvalidPDFException', 'Invalid PDF structure.')), 'The file is damaged or not a PDF.');
-  assert.equal(failureReason(new Error('Could not load the file (status 404).')), 'Could not load the file (status 404).');
+  assert.equal(failureReason(new Error('Something else went wrong.')), 'Something else went wrong.');
 });

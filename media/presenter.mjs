@@ -1,4 +1,5 @@
-import { loadPdf, createPdfView } from './pdf-view.mjs';
+import { loadPdf } from './load-pdf.mjs';
+import { createPdfView } from './pdf-view.mjs';
 import { attachLaser } from './laser.mjs';
 import { api, send, fail } from './common.mjs';
 import { createNotesView } from './notes-view.mjs';
@@ -28,7 +29,7 @@ for (const button of document.querySelectorAll('button')) {
 }
 
 try {
-  const doc = await loadPdf(document.body.dataset.pdf);
+  const doc = await loadPdf(send);
   const laser = attachLaser(current, send);
   const view = createPdfView(current, doc, () => state && laser.render(state));
   const next = createPdfView(upcoming, doc);
@@ -52,6 +53,7 @@ try {
     byId('progress').style.width = `${((state.index + 1) / doc.numPages) * 100}%`;
     document.querySelector('[data-type="black"]').setAttribute('aria-pressed', String(state.black));
     document.querySelector('[data-type="laser"]').setAttribute('aria-pressed', String(state.laser));
+    byId('audience-failed').hidden = state.audienceFailed !== state.index;
     showNotes();
   });
   setInterval(tick, 500);

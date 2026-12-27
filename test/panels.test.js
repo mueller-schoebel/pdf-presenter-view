@@ -13,11 +13,9 @@ async function run(pdf = '/a.pdf', notes = {}) {
 const lastState = (p) => p.messages.filter((m) => m.type === 'state').at(-1).state;
 beforeEach(() => { current?.dispose(); fake.reset(); });
 
-test('opens two panels and lets the audience view read the folder of the PDF', async () => {
-  const [, audience] = await run('/tmp/folder with ümlaut/a.pdf');
-  assert.equal(fake.panels.length, 2);
-  assert.ok(audience.options.localResourceRoots.some((u) => u.fsPath === '/tmp/folder with ümlaut'));
-  assert.match(audience.webview.html, /data-pdf="file:\/\/\/webview/);
+test('opens a presenter and an audience panel', async () => {
+  await run();
+  assert.deepEqual(fake.panels.map((p) => p.viewType), ['pdfPresenterView.presenter', 'pdfPresenterView.audience']);
 });
 
 test('closing the presenter also closes the audience', async () => {
