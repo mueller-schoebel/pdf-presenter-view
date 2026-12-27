@@ -26,3 +26,10 @@ A small open-source VS Code extension that presents PDF slides. It is a showcase
 - `make ci` is the single gate, locally and in CI.
 - No secrets in the repository or in logs.
 - Before you say "done": run `make ci` and report the real result.
+
+## Agent work
+
+- One orchestrator reviews and merges. One implementer at a time, with a written brief.
+- Issue first, on the board "PDF Presenter View: first release" (org mueller-schoebel).
+- Merge only when all three CI jobs report success.
+- Never open test windows on a developer's desktop.
