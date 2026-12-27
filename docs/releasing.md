@@ -49,8 +49,8 @@ Check: the Trusted Publishing page lists the policy with these values. Its last 
 
 Automated tests do not cover real screens or devices. Use the VSIX from `make package`.
 
-1. Uninstall the earlier private build: `code --list-extensions | grep -i praesentier`, then `code --uninstall-extension <id>`. Check: the first command prints nothing.
-2. Run `code --install-extension pdf-presenter-view-<version>.vsix` and restart VS Code. Check: `code --list-extensions --show-versions` shows `mueller-schoebel.pdf-presenter-view` with this version.
+1. Uninstall the earlier private build (`praesentier-extension`). With Windows and WSL it can be installed on both sides: look in the Extensions view under **Local** and under **WSL**, or run `code --list-extensions` in a Windows terminal and in a WSL terminal. Check: neither side lists it.
+2. Run `code --install-extension pdf-presenter-view-<version>.vsix` on the side you want to test (Windows or WSL) and restart VS Code. Check: `code --list-extensions --show-versions` shows `mueller-schoebel.pdf-presenter-view` with this version.
 3. Connect a projector or second screen in extended mode. Open `demo/demo.pdf` and press F5. Expected: the main window shows slide 1, its note, the next slide and the timer. A second window shows slide 1 only.
 4. Drag the second window to the projector and make it full screen. Expected: the slide fills it, scaled to fit and sharp. No note is visible there.
 5. Click into the presenter view. Press forward and back on the clicker. Expected: both windows change together.
@@ -113,6 +113,6 @@ Checked on 2026-12-27 for `pdf-presenter-view`, displayed as "PDF Presenter View
 | Where | Query | Result |
 | --- | --- | --- |
 | Marketplace | ID `mueller-schoebel.pdf-presenter-view` | no extension |
-| Marketplace | search "PDF Presenter View" | no extension with this name |
-| Open VSX | search "pdf presenter" | no extension with this name |
+| Marketplace | search "PDF Presenter View" | none of the first 20 results has this name |
+| Open VSX | search "pdf presenter" | none of the first 30 results has this name |
 | Open VSX | `/api/mueller-schoebel` and `/api/mueller-schoebel/pdf-presenter-view` | 404 |

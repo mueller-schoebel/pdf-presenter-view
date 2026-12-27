@@ -17,7 +17,7 @@ VS Code 1.101.0 or later is required.
 
 - Open a PDF and press F5 or the play button, or right-click it in the Explorer and choose **Start Presentation**.
 - Or run **PDF Presenter View: Start Presentation** from the Command Palette. With no PDF tab active, it lists the PDF files of your workspace, newest first.
-- Drag the audience window to the projector and make it full screen with your operating system.
+- Drag the audience window to the projector and maximize it.
 
 ## Speaker notes
 
@@ -53,7 +53,7 @@ They work in both windows.
 | L | Laser pointer on and off. Hold the mouse button to draw. |
 | Esc | End the presentation |
 
-A presentation clicker usually sends Page Up, Page Down and `.`.
+For a presentation clicker the extension accepts Page Up, Page Down and `.`. No physical clicker has been tested.
 
 ## Limits
 
@@ -65,16 +65,16 @@ A presentation clicker usually sends Page Up, Page Down and `.`.
 
 ## Privacy
 
-No telemetry and no network access while running. The extension runs no code from your workspace, so it also works in untrusted workspaces (Restricted Mode).
+No telemetry and no network access while running. The extension runs no code from your workspace, so it is enabled in untrusted workspaces (Restricted Mode).
 
 ## What is tested
 
 Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-intel`, each with VS Code 1.101.0 and the newest stable version. They drive real VS Code windows, on Linux on a virtual display.
 
-Not tested by a person:
+Not tested, neither by CI nor by a person:
 
 - a real projector or a second screen
-- a physical presentation clicker
+- a physical presentation clicker (CI sends the same keys)
 - Apple Silicon Macs
 - Remote development (WSL, SSH, containers), Codespaces and VS Code for the Web
 - Restricted Mode
