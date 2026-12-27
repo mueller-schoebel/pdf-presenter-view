@@ -15,3 +15,5 @@ docs/**
 .claude/**
 AGENTS.md
 CLAUDE.md
+SECURITY.md
+CONTRIBUTING.md
