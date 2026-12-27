@@ -40,7 +40,7 @@ async function realFocus(app, page) {
 
 async function launch(version) {
   assertHidden(process.platform, process.env);
-  const executablePath = await downloadAndUnzipVSCode({ version, cachePath: path.join(ROOT, '.vscode-test') });
+  const executablePath = await downloadAndUnzipVSCode({ version, cachePath: path.join(ROOT, '.vscode-test'), timeout: 120_000 });
   // Short names: macOS limits the length of the socket path inside the user data folder.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pv-')));
   const workspace = path.join(root, 'demo');
