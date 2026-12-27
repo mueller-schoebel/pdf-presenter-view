@@ -49,3 +49,9 @@ test('only a pushed tag publishes, exactly the built VSIX, and only that job may
   assert.match(publish, /download-artifact[\s\S]*vsce publish --oidc --packagePath dist\/\*\.vsix/);
   assert.doesNotMatch(publish, /make |vsce package|secrets\./);
 });
+
+test('the README does not promise a warning for every skipped compact step', () => {
+  const readme = require('node:fs').readFileSync('README.md', 'utf8');
+  assert.doesNotMatch(readme, /skipped and a warning says so/);
+  assert.match(readme, /sometimes without a warning/);
+});

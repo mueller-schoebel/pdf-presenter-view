@@ -58,7 +58,7 @@ For a presentation clicker the extension accepts Page Up, Page Down and `.`. No 
 ## Limits
 
 - The audience window keeps its title bar. There is no true full screen mode in the extension.
-- The extension makes the audience window compact. If the new window does not get the focus, this step is skipped and a warning says so.
+- The extension makes the audience window compact. If the new window does not get the focus, this step may be skipped, sometimes without a warning.
 - No animations, transitions, video or audio. Slides are static pages.
 - Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
 - It needs files on disk. Virtual workspaces are not supported.
