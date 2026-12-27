@@ -1,6 +1,6 @@
 // Keys and clicker keys from both windows, black screen and laser pointer.
 const { onSlide } = require('../slides.js');
-const { waitUntil } = require('../wait.js');
+const { within, waitUntil } = require('../wait.js');
 
 const black = (ui, expected) => waitUntil(async () => (await ui.isBlack()) === expected, `black screen ${expected}`);
 
@@ -39,12 +39,12 @@ module.exports = (scenario) => {
   scenario('L plus mouse drag draws, and the audience shows the trail', async ({ ui }) => {
     await ui.press('presenter', 'l');
     const { page, frame } = await ui.view('presenter');
-    await frame.locator('#current.laser').waitFor();
-    const box = await frame.locator('#current canvas').boundingBox();
-    await page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4);
-    await page.mouse.down();
+    await within('wait for the laser mode', frame.locator('#current.laser').waitFor());
+    const box = await within('measure the slide', frame.locator('#current canvas').boundingBox());
+    await within('move the mouse', page.mouse.move(box.x + box.width * 0.3, box.y + box.height * 0.4));
+    await within('press the mouse button', page.mouse.down());
     for (const share of [0.4, 0.5, 0.6, 0.7]) {
-      await page.mouse.move(box.x + box.width * share, box.y + box.height * share, { steps: 4 });
+      await within('drag the mouse', page.mouse.move(box.x + box.width * share, box.y + box.height * share, { steps: 4 }));
     }
     const audience = await ui.view('audience');
     await waitUntil(() => audience.frame.evaluate(() => {
@@ -52,7 +52,7 @@ module.exports = (scenario) => {
       const points = layer.querySelector('polyline').getAttribute('points') ?? '';
       return getComputedStyle(layer).display !== 'none' && points.split(' ').length > 3;
     }), 'a trail in the audience window');
-    await page.mouse.up();
+    await within('release the mouse button', page.mouse.up());
     await waitUntil(() => audience.frame.evaluate(() => !document.querySelector('polyline').getAttribute('points')), 'the trail to vanish');
     await ui.press('presenter', 'l');
     await waitUntil(() => audience.frame.evaluate(() => getComputedStyle(document.querySelector('.laser-layer')).display === 'none'), 'the laser to be off');

@@ -1,6 +1,7 @@
 // Screenshots of every window and the logs, for the eyes of whoever reads a failed run.
 const fs = require('node:fs');
 const path = require('node:path');
+const { within } = require('./wait.js');
 
 const DIR = path.join(__dirname, 'artifacts');
 const slug = (text) => text.replace(/[^a-z0-9.]+/gi, '-').toLowerCase();
@@ -15,13 +16,13 @@ function createArtifacts(version, { app, userData }) {
   // Which window VS Code and the system take for the focused one, and what the user was told.
   const states = () => Promise.all(app.windows().map(async (page) => {
     try {
-      const window = await app.browserWindow(page);
-      return {
+      const window = await within('find the window', app.browserWindow(page), 5_000);
+      return await within('read the window state', (async () => ({
         title: await page.title(),
         domFocus: await page.evaluate(() => document.hasFocus()),
         systemFocus: await window.evaluate((target) => target.isFocused()),
         notifications: await page.locator('.notification-toast, .notification-list-item').allInnerTexts(),
-      };
+      }))(), 5_000);
     } catch (error) {
       return { error: error.message };
     }

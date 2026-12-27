@@ -1,5 +1,5 @@
 // What a user does and sees: windows, views, focus, keys and the slides on screen.
-const { waitUntil } = require('./wait.js');
+const { within, waitUntil } = require('./wait.js');
 
 const PLAY = '.editor-actions [aria-label^="Start Presentation"]';
 
@@ -11,7 +11,9 @@ function createUi(app) {
     const found = [];
     for (const page of app.windows()) {
       for (const frame of page.frames()) {
-        const match = await frame.evaluate((name) => document.body?.classList.contains(name), role).catch(() => false);
+        // A frame that is closing may not answer at all: that counts as "not this view".
+        const match = await within('look into a frame', frame.evaluate((name) => document.body?.classList.contains(name), role), 2_000)
+          .catch(() => false);
         if (match) found.push({ page, frame });
       }
     }
@@ -23,8 +25,8 @@ function createUi(app) {
   // Brings a window to the front. Best effort: not every window system lets a program take the focus.
   // Keys sent by this harness reach the addressed window either way.
   async function focusWindow(page) {
-    const window = await app.browserWindow(page);
-    await window.evaluate((target) => target.focus());
+    const window = await within('find the window', app.browserWindow(page));
+    await within('focus the window', window.evaluate((target) => target.focus()));
   }
 
   // Like a user: click the slide of a view, which focuses it.
@@ -32,19 +34,19 @@ function createUi(app) {
     const found = await view(role);
     await focusWindow(found.page);
     // The slide area, not the canvas: on a black screen the canvas is hidden.
-    await found.frame.locator('#current').click();
+    await within(`click the slide of the ${role} view`, found.frame.locator('#current').click());
     return found;
   }
 
   async function press(role, ...keys) {
     const { page } = await focusView(role);
-    for (const key of keys) await page.keyboard.press(key);
+    for (const key of keys) await within(`press ${key} in the ${role} window`, page.keyboard.press(key));
   }
 
   // A small grey copy of the slide canvas, independent of the window size.
   async function pixels(role) {
     const { frame } = await view(role);
-    return frame.evaluate(() => {
+    return within(`read the ${role} canvas`, frame.evaluate(() => {
       const source = document.querySelector('#current canvas');
       if (!source?.width) return null;
       const small = document.createElement('canvas');
@@ -53,33 +55,34 @@ function createUi(app) {
       context.drawImage(source, 0, 0, 64, 36);
       const { data } = context.getImageData(0, 0, 64, 36);
       return Array.from({ length: 64 * 36 }, (_, i) => (data[i * 4] + data[i * 4 + 1] + data[i * 4 + 2]) / 3);
-    });
+    }));
   }
 
-  const counter = async () => (await view('presenter')).frame.locator('#counter').innerText();
+  const counter = async () => within('read the slide counter', (await view('presenter')).frame.locator('#counter').innerText());
 
-  const isBlack = async () => (await view('audience')).frame
-    .evaluate(() => getComputedStyle(document.querySelector('#current canvas')).visibility === 'hidden');
+  const isBlack = async () => within('read the black screen', (await view('audience')).frame
+    .evaluate(() => getComputedStyle(document.querySelector('#current canvas')).visibility === 'hidden'));
 
   const toasts = async () => (await Promise.all(app.windows()
-    .map((page) => page.locator('.notification-toast, .notification-list-item').allInnerTexts().catch(() => [])))).flat();
+    .map((page) => within('read the notifications', page.locator('.notification-toast, .notification-list-item').allInnerTexts(), 5_000)
+      .catch(() => [])))).flat();
 
   async function openPdf() {
     await focusWindow(main);
-    await main.locator('.explorer-folders-view [role=treeitem][aria-label*="demo.pdf"]').click();
-    await main.locator('.tab.active[aria-label*="demo.pdf"]').waitFor();
+    await within('click demo.pdf in the explorer', main.locator('.explorer-folders-view [role=treeitem][aria-label*="demo.pdf"]').click());
+    await within('wait for the demo.pdf tab', main.locator('.tab.active[aria-label*="demo.pdf"]').waitFor());
     // The button shows that VS Code knows the extension's buttons and keys for this file.
-    await main.locator(PLAY).waitFor();
+    await within('wait for the play button', main.locator(PLAY).waitFor());
   }
 
   async function startWithF5() {
     await openPdf();
-    await main.keyboard.press('F5');
+    await within('press F5', main.keyboard.press('F5'));
   }
 
   async function startWithPlayButton() {
     await openPdf();
-    await main.locator(PLAY).click();
+    await within('click the play button', main.locator(PLAY).click());
   }
 
   // Both views show slide 1 and the audience has arrived in its own compact window (no tabs).

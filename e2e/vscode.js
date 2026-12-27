@@ -4,6 +4,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { downloadAndUnzipVSCode } = require('@vscode/test-electron');
 const { _electron } = require('playwright-core');
+const { within } = require('./wait.js');
 const { assertHidden, ozoneArgs } = require('./display.js');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -64,11 +65,14 @@ async function launch(version) {
   });
   app.on('window', (page) => realFocus(app, page).catch((error) => console.error(`Focus of a new window: ${error.message}`)));
   const close = async () => {
-    await app.close();
+    await within('close VS Code', app.close(), 30_000).catch((error) => {
+      app.process().kill('SIGKILL');
+      throw error;
+    });
     fs.rmSync(root, { recursive: true, force: true, maxRetries: 5 });
   };
   try {
-    await realFocus(app, await app.firstWindow());
+    await within('open the first window', (async () => realFocus(app, await app.firstWindow()))(), 60_000);
   } catch (error) {
     await close();
     throw error;

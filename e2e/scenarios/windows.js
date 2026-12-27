@@ -2,7 +2,7 @@
 const assert = require('node:assert/strict');
 const { onSlide } = require('../slides.js');
 const { assertWindows } = require('./start.js');
-const { waitUntil } = require('../wait.js');
+const { within, waitUntil } = require('../wait.js');
 
 module.exports = (scenario) => {
   scenario('Esc in the audience window ends and closes both', async ({ ui }) => {
@@ -19,14 +19,14 @@ module.exports = (scenario) => {
     const old = await ui.focusView('audience');
     const oldPage = old.page;
     await waitUntil(() => oldPage.evaluate(() => document.hasFocus()), 'the audience window to have the focus');
-    assert.equal(await ui.main.evaluate(() => document.hasFocus()), false, 'the main window does not have it');
+    assert.equal(await within('ask the main window for focus', ui.main.evaluate(() => document.hasFocus())), false, 'the main window does not have it');
     // The command palette opens in the focused window.
-    await oldPage.keyboard.press('F1');
+    await within('press F1', oldPage.keyboard.press('F1'));
     const input = oldPage.locator('.quick-input-widget input');
-    await input.waitFor();
-    await input.fill('>PDF Presenter View: Start Presentation');
-    await oldPage.locator('.quick-input-list [role=option]', { hasText: 'Start Presentation' }).first().waitFor();
-    await input.press('Enter');
+    await within('wait for the command palette', input.waitFor());
+    await within('type the command', input.fill('>PDF Presenter View: Start Presentation'));
+    await within('wait for the command in the list', oldPage.locator('.quick-input-list [role=option]', { hasText: 'Start Presentation' }).first().waitFor());
+    await within('confirm the command', input.press('Enter'));
     // The audience tab is active, so the extension asks which deck to start.
     const deck = await waitUntil(async () => {
       for (const page of vscode.app.windows()) {
@@ -35,7 +35,7 @@ module.exports = (scenario) => {
       }
       return null;
     }, 'the list of decks');
-    await deck.click();
+    await within('click the deck', deck.click());
     await waitUntil(async () => oldPage.isClosed(), 'the old audience window to close');
     await ui.presenting();
     await assertWindows(ui);

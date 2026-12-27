@@ -4,14 +4,15 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { parseNotes } = require('../../lib/notes.js');
 const { onSlide } = require('../slides.js');
-const { waitUntil } = require('../wait.js');
+const { within, waitUntil } = require('../wait.js');
 
 const lines = (text) => text.split('\n').map((line) => line.trim()).filter((line) => line.length > 8);
 
 // Everything the audience window holds: all frames, its title and its notifications.
 async function audienceText({ page }) {
-  const frames = await Promise.all(page.frames().map((frame) => frame.evaluate(() => document.documentElement.outerHTML)));
-  return [...frames, await page.title()].join('\n');
+  const frames = await Promise.all(page.frames()
+    .map((frame) => within('read the audience frame', frame.evaluate(() => document.documentElement.outerHTML))));
+  return [...frames, await within('read the window title', page.title())].join('\n');
 }
 
 module.exports = (scenario) => {

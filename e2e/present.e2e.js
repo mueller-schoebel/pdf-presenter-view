@@ -3,7 +3,7 @@ const { describe, it, before, after } = require('node:test');
 const { launch } = require('./vscode.js');
 const { createUi } = require('./ui.js');
 const { createArtifacts } = require('./artifacts.js');
-const { waitUntil } = require('./wait.js');
+const { within } = require('./wait.js');
 
 const version = process.env.E2E_VERSION ?? 'stable';
 
@@ -24,10 +24,11 @@ describe(`PDF Presenter View in VS Code ${version}`, () => {
 
   after(() => context.vscode?.close(), { timeout: 60_000 });
 
-  // A scenario that fails leaves screenshots and logs.
-  const scenario = (name, run) => it(name, { timeout: 120_000 }, async () => {
+  // A scenario that fails leaves screenshots and logs. Its own limit ends before the one of the
+  // test runner, so that they are taken while the windows are still open.
+  const scenario = (name, run) => it(name, { timeout: 180_000 }, async () => {
     try {
-      await run(context);
+      await within(name, run(context), 90_000);
     } catch (error) {
       await context.artifacts?.failure(name);
       throw error;
