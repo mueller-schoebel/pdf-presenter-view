@@ -14,3 +14,9 @@ updates:
     groups:
       npm:
         patterns: ['*']
+        # pdf.js ships to users. It gets its own pull request, so a held update cannot delay it.
+        exclude-patterns: ['pdfjs-dist']
+    ignore:
+      # Version 4 needs Node.js 24.5 or newer; this project supports 22.13 and newer.
+      - dependency-name: '@vscode/test-electron'
+        update-types: ['version-update:semver-major']
