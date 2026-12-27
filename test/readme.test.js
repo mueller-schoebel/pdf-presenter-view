@@ -21,8 +21,18 @@ test('the tested platforms name the one-off WSL run and its limits', () => {
   assert.doesNotMatch(tested, /Remote development \(WSL/);
 });
 
-test('the README says how to get the VSIX file', () => {
-  assert.match(section('Install'), /make setup package[\s\S]*--install-extension/);
+// Issue #27: there is no public VSIX download, so installing means the Marketplace.
+test('the install section names the Marketplace and no VSIX file', () => {
+  assert.match(section('Install'), /marketplace\.visualstudio\.com\/items\?itemName=mueller-schoebel\.pdf-presenter-view/);
+  assert.doesNotMatch(section('Install'), /vsix|--install-extension/i);
+});
+
+test('the introduction says who the extension is for', () => {
+  assert.match(text('README.md').split('\n## ')[0], /For people who .*talk.*teach/i);
+});
+
+test('the notes section says when the notes file is read', () => {
+  assert.match(section('Speaker notes'), /read when the presentation starts/);
 });
 
 test('the changelog names what a user sees', () => {

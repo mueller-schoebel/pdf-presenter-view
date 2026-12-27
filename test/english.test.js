@@ -9,11 +9,8 @@ const FILES = execFileSync('git', ['ls-files'], { encoding: 'utf8' }).split('\n'
   .filter((file) => fs.existsSync(file) && !SKIPPED.test(file));
 
 const AUTHOR = 'Müller & Schoebel';
-// Names that stay as they are, each only in the file that needs it: a test path, and in the
-// documents the earlier build, its notes file, its front matter field and its command.
+// A test path that stays as it is, only in the file that needs it.
 const ALLOWED = {
-  'docs/goal-marketplace.md': /praesentier-extension|`doctyp`|`notizen\.json`|`make doc`/g,
-  'docs/releasing.md': /praesentier-extension/g,
   'test/deck.test.js': /'deck ü '/g,
 };
 const UMLAUT = /[äöüÄÖÜß]/;
