@@ -27,7 +27,9 @@ A small open-source VS Code extension that presents PDF slides. It is a showcase
 - No secrets in the repository or in logs. No check.
 - Before you say "done": run `make ci` and report the real result. No check.
 
-## Agent work
+## Agent work (maintainers)
+
+The rules in this section are for maintainers and their agents. Contributors can skip them. All other rules apply to everyone.
 
 - One orchestrator reviews and merges. One implementer at a time, with a written brief. No check.
 - Issue first, on the board "PDF Presenter View: first release" (org mueller-schoebel). No check.

@@ -1,6 +1,6 @@
 # Contributing
 
-Thank you for helping. The rules of the project are in [AGENTS.md](AGENTS.md). They apply to people and to AI agents.
+Thank you for helping. The rules of the project are in [AGENTS.md](AGENTS.md). They apply to people and to AI agents, except the section for maintainers.
 
 ## Requirements
 

@@ -28,3 +28,14 @@ test('there are issue forms for bugs and features, a security link and a pull re
   assert.ok(text(`${dir}/config.yml`).includes(ADVISORY));
   assert.match(text('.github/pull_request_template.md'), /make ci/);
 });
+
+test('the pull request template asks for the test per criterion and the review result', () => {
+  const template = text('.github/pull_request_template.md');
+  assert.match(template, /test for each acceptance criterion/i);
+  assert.match(template, /review result/i);
+});
+
+test('AGENTS.md says which rules are for maintainers', () => {
+  assert.match(text('AGENTS.md'), /## Agent work \(maintainers\)\n\nThe rules in this section are for maintainers/);
+  assert.match(text('CONTRIBUTING.md'), /except the section for maintainers/);
+});
