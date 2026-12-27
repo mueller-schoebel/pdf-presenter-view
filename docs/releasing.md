@@ -23,11 +23,9 @@ Sign in at <https://marketplace.visualstudio.com/manage> with a Microsoft accoun
 
 Check: the management page lists the publisher `mueller-schoebel`.
 
-### 2. Create the GitHub environment
+### 2. Approve the GitHub environment (already created)
 
-Do this before the first tag. GitHub creates a missing environment on its own, without any protection.
-
-In the repository: **Settings > Environments > New environment**, name `marketplace`. Add **Required reviewers**. Under **Deployment branches and tags** choose **Selected branches and tags** and add the tag rule `v*`.
+The environment `marketplace` exists since 2026-12-27: the maintainer account is the required reviewer, and only `v*` tags may deploy. Change the reviewer under **Settings > Environments** if someone else should approve.
 
 Check: `gh api repos/mueller-schoebel/pdf-presenter-view/environments/marketplace --jq '[.protection_rules[].type]'` lists `required_reviewers` and `branch_policy`.
 
@@ -50,7 +48,7 @@ Check: the Trusted Publishing page lists the policy with these values. Its last 
 Automated tests do not cover real screens or devices. Use the VSIX from `make package`.
 
 1. Uninstall the earlier private build (`praesentier-extension`). With Windows and WSL it can be installed on both sides: look in the Extensions view under **Local** and under **WSL**, or run `code --list-extensions` in a Windows terminal and in a WSL terminal. Check: neither side lists it.
-2. Run `code --install-extension pdf-presenter-view-<version>.vsix` on the side you want to test (Windows or WSL) and restart VS Code. Check: `code --list-extensions --show-versions` shows `mueller-schoebel.pdf-presenter-view` with this version.
+2. Run `code --install-extension pdf-presenter-view-<version>.vsix` in a WSL window first (the authors' own setup, which CI never covers), then in a local window, and restart VS Code. Check: `code --list-extensions --show-versions` shows `mueller-schoebel.pdf-presenter-view` with this version.
 3. Connect a projector or second screen in extended mode. Open `demo/demo.pdf` and press F5. Expected: the main window shows slide 1, its note, the next slide and the timer. A second window shows slide 1 only.
 4. Drag the second window to the projector and make it full screen. Expected: the slide fills it, scaled to fit and sharp. No note is visible there.
 5. Click into the presenter view. Press forward and back on the clicker. Expected: both windows change together.

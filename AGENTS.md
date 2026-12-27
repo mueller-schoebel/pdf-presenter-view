@@ -31,5 +31,6 @@ A small open-source VS Code extension that presents PDF slides. It is a showcase
 
 - One orchestrator reviews and merges. One implementer at a time, with a written brief.
 - Issue first, on the board "PDF Presenter View: first release" (org mueller-schoebel).
+- The board status follows the real state of the work.
 - Merge only when all three CI jobs report success.
 - Never open test windows on a developer's desktop.
