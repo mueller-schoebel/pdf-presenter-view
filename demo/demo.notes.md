@@ -7,7 +7,7 @@ Press the right arrow to go on.
 
 Your notes stay in this window. The audience window shows the slide only.
 
-## Try it
+Try it:
 
 Press L, then hold the mouse button and draw on the slide.
 

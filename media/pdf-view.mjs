@@ -9,7 +9,15 @@ globalThis.pdfjsWorker = worker;
 
 export async function loadPdf(pdfUrl) {
   const data = await fetchPdf(pdfUrl);
-  return pdfjs.getDocument({ data, isEvalSupported: false }).promise;
+  // Character maps and standard fonts for PDFs that do not embed them.
+  const vendor = (folder) => new URL(`./vendor/${folder}/`, import.meta.url).href;
+  return pdfjs.getDocument({
+    data,
+    isEvalSupported: false,
+    cMapUrl: vendor('cmaps'),
+    cMapPacked: true,
+    standardFontDataUrl: vendor('standard_fonts'),
+  }).promise;
 }
 
 export function createPdfView(container, doc, onPaint = () => {}) {

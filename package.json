@@ -4,11 +4,32 @@
   "description": "Present PDF slides with a presenter view and an audience view",
   "publisher": "mueller-schoebel",
   "version": "0.1.0",
+  "icon": "images/icon.png",
+  "categories": [
+    "Visualization",
+    "Education",
+    "Other"
+  ],
+  "keywords": [
+    "pdf",
+    "presentation",
+    "presenter",
+    "slides",
+    "speaker notes",
+    "presenter view",
+    "laser pointer",
+    "teaching"
+  ],
   "private": true,
   "engines": {
     "vscode": "^1.101.0"
   },
   "main": "./extension.js",
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -50,7 +71,7 @@
   },
   "devDependencies": {
     "@vscode/test-electron": "3.1.0",
-    "@vscode/vsce": "^3.0.0",
+    "@vscode/vsce": "4.1.1",
     "pdfjs-dist": "4.10.38",
     "playwright-core": "1.66.1"
   },

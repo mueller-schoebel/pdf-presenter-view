@@ -10,3 +10,8 @@ demo/**
 e2e/**
 .vscode-test/**
 Makefile
+docs/**
+.github/**
+.claude/**
+AGENTS.md
+CLAUDE.md

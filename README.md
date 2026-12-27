@@ -1,13 +1,23 @@
 # PDF Presenter View
 
-Present PDF slides from VS Code: a presenter view with speaker notes, next slide and timer, a separate audience window, and a laser pointer that can draw.
+Present PDF slides from VS Code. You get a presenter view with speaker notes, the next slide and a timer. The audience gets its own window with the slide only. A laser pointer can draw.
 
-**Status:** early version, not yet on the Marketplace. [docs/goal-marketplace.md](docs/goal-marketplace.md) lists what is missing for a first release.
+![Presenter view: current slide, speaker note, next slide, timer and buttons](docs/images/presenter.png)
+
+![Audience window: the slide only](docs/images/audience.png)
+
+## Install
+
+- In VS Code, open the Extensions view and search for **PDF Presenter View** by `mueller-schoebel`.
+- Or install a VSIX file: `code --install-extension pdf-presenter-view-<version>.vsix`.
+
+VS Code 1.101.0 or later is required.
 
 ## Start a presentation
 
 - Open a PDF and press F5 or the play button, or right-click it in the Explorer and choose **Start Presentation**.
 - Or run **PDF Presenter View: Start Presentation** from the Command Palette. With no PDF tab active, it lists the PDF files of your workspace, newest first.
+- Drag the audience window to the projector and maximize it.
 
 ## Speaker notes
 
@@ -20,8 +30,6 @@ Say hello.
 
 # Slide 3
 
-## Numbers
-
 Show the chart first.
 ```
 
@@ -31,16 +39,52 @@ Show the chart first.
 - If the file has an error, the presentation starts without notes. A warning names the file and the line.
 - Notes are shown in the presenter view only, never in the audience view.
 
-## Install from source
+## Keys
 
-```bash
-make setup
-make package
-code --install-extension *.vsix
-```
+They work in both windows.
 
-`make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/`, opens real windows and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus. Screenshots are in `e2e/artifacts/`.
+| Key | Action |
+| --- | --- |
+| Right, Down, Page Down, Space, Enter | Next slide |
+| Left, Up, Page Up | Previous slide |
+| Home, End | First, last slide |
+| Number, then Enter | Jump to that slide |
+| B or `.` | Black screen on and off |
+| L | Laser pointer on and off. Hold the mouse button to draw. |
+| Esc | End the presentation |
 
-For development, press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes.
+For a presentation clicker the extension accepts Page Up, Page Down and `.`. No physical clicker has been tested.
 
-A project by [Müller & Schoebel Digital Partner](https://github.com/mueller-schoebel). MIT license.
+## Limits
+
+- The audience window keeps its title bar. There is no true full screen mode in the extension.
+- The extension makes the audience window compact. If the new window does not get the focus, this step is skipped and a warning says so.
+- No animations, transitions, video or audio. Slides are static pages.
+- Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
+- It needs files on disk. Virtual workspaces are not supported.
+
+## Privacy
+
+No telemetry and no network access while running. The extension runs no code from your workspace, so it is enabled in untrusted workspaces (Restricted Mode).
+
+## What is tested
+
+Automated tests run in CI on `ubuntu-latest`, `windows-latest` and `macos-15-intel`, each with VS Code 1.101.0 and the newest stable version. They drive real VS Code windows, on Linux on a virtual display.
+
+Not tested, neither by CI nor by a person:
+
+- a real projector or a second screen
+- a physical presentation clicker (CI sends the same keys)
+- Apple Silicon Macs
+- Remote development (WSL, SSH, containers), Codespaces and VS Code for the Web
+- Restricted Mode
+
+Try your setup before your talk.
+
+## Development
+
+Node.js 22 or later is required. `make ci` runs the unit tests, the end-to-end run and the packaging. `make e2e` runs only the end-to-end part: it downloads the oldest supported and the newest stable VS Code to `.vscode-test/` and drives them. On Linux the windows open on a virtual display (`xvfb-run`, Ubuntu package `xvfb`), never on your desktop; set `E2E_SHOW=1` to watch them. On macOS and Windows the windows are visible and take the focus.
+
+For development, press F5 in VS Code with no PDF tab active. It opens the folder `demo/`, which holds a demo deck with notes. How a release is made is described in [docs/releasing.md](docs/releasing.md).
+
+A project by [Müller & Schoebel Digital Partner](https://github.com/mueller-schoebel). MIT license. Licenses of bundled software are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
