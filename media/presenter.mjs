@@ -57,5 +57,5 @@ try {
   setInterval(tick, 500);
   api.postMessage({ type: 'ready', pageCount: doc.numPages });
 } catch (error) {
-  fail(current, error);
+  fail(error);
 }
