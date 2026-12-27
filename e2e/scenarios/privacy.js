@@ -50,7 +50,8 @@ module.exports = (scenario) => {
     await within('close the audience window', page.close({ runBeforeUnload: true }));
     await waitUntil(async () => (await ui.views('audience')).length === 0, 'the audience to be gone');
     const { frame } = await ui.view('presenter');
-    await within('open the audience window again', frame.locator('[data-type="reopenAudience"]').click());
+    // By key: a notification of VS Code can cover the button.
+    await within('open the audience window again', frame.locator('[data-type="reopenAudience"]').press('Enter'));
     await dark();
     await ui.press('presenter', 'Escape');
     await ui.ended();
