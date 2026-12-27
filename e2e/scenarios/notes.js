@@ -51,6 +51,12 @@ module.exports = (scenario) => {
     assert.equal(await ui.counter(), '1 / 3', 'the slide stays');
     await ui.press('presenter', 'Shift+ArrowUp');
     await waitUntil(async () => (await top()) === 0, 'the note to scroll back up');
+    await ui.press('audience', 'Shift+ArrowDown');
+    await waitUntil(async () => (await top()) > 0, 'the note to scroll down from the audience window');
+    assert.equal(await ui.counter(), '1 / 3', 'the slide stays');
+    await ui.press('audience', 'Shift+ArrowUp');
+    await waitUntil(async () => (await top()) === 0, 'the note to scroll back up from the audience window');
+    assert.equal(await ui.counter(), '1 / 3', 'the slide stays');
     await ui.press('presenter', 'ArrowDown');
     await onSlide(ui, slides, 2);
     await ui.press('presenter', 'Escape');
@@ -75,6 +81,17 @@ module.exports = (scenario) => {
     const warning = await waitUntil(async () => (await ui.toasts()).find((text) => text.includes('demo.notes.md')), 'the warning');
     assert.match(warning, /demo\.notes\.md, line 5: .*Starting without notes/);
     assert.doesNotMatch((await ui.toasts()).join('\n'), /SECRET-SENTENCE/);
+    const { frame } = await ui.view('presenter');
+    for (const number of [1, 2]) {
+      await ui.press('presenter', String(number), 'Enter');
+      await waitUntil(async () => (await ui.counter()) === `${number} / 3`, `slide ${number}`);
+      await waitUntil(async () => /demo\.notes\.md, line 5: .*No notes are shown/.test(await frame.locator('#notes').innerText()),
+        `the reason in the presenter view on slide ${number}`);
+      assert.doesNotMatch(await frame.locator('#notes').innerText(), /SECRET-SENTENCE/);
+    }
+    // Only the audience view: a notification of the window itself may name the file.
+    const audience = (await ui.view('audience')).frame;
+    assert.equal(await within('read the audience view', audience.evaluate(() => document.body.innerText.trim())), '');
     await ui.press('presenter', 'Escape');
     await ui.ended();
   });

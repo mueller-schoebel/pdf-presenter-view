@@ -9,13 +9,15 @@ const current = byId('current');
 const upcoming = byId('next');
 let notes = [];
 let missingFile;
+let notesProblem;
 let startedAt = Date.now();
 let state;
 
 const notesView = createNotesView(byId('notes'));
 // Half the box per press, so that the reader does not lose the line.
-scrollWith((step) => byId('notes').scrollBy(0, step * byId('notes').clientHeight / 2));
-const showNotes = () => notesView.show(state?.index ?? 0, notes, missingFile);
+const scrollNotes = (step) => byId('notes').scrollBy(0, step * byId('notes').clientHeight / 2);
+scrollWith(scrollNotes);
+const showNotes = () => notesView.show(state?.index ?? 0, notes, missingFile, notesProblem);
 
 function tick() {
   const seconds = Math.max(0, Math.floor((Date.now() - startedAt) / 1000));
@@ -40,10 +42,12 @@ try {
     if (data.type === 'deck') {
       notes = data.notes;
       missingFile = data.missingFile;
+      notesProblem = data.notesProblem;
       startedAt = Date.now() - data.elapsedMs;
       tick();
       showNotes();
     }
+    if (data.type === 'scroll') scrollNotes(data.step); // from the audience window
     if (data.type !== 'state') return;
     state = data.state;
     const last = state.index >= doc.numPages - 1;

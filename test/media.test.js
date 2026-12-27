@@ -39,6 +39,21 @@ test('a held B, period or L key toggles once; a held arrow keeps turning', async
   assert.deepEqual(reader.read('x'), { action: null, used: false });
 });
 
+test('an Enter held after a jump does nothing until it is released', async () => {
+  const { createKeyReader } = await import('../media/keys.mjs');
+  const reader = createKeyReader();
+  reader.read('1');
+  reader.read('2');
+  assert.deepEqual(reader.read('Enter').action, { type: 'goto', page: 12 });
+  assert.deepEqual(reader.read('Enter', true), { action: null, used: true });
+  reader.clear(); // a click while the key is still down
+  assert.deepEqual(reader.read('Enter', true), { action: null, used: true });
+  assert.deepEqual(reader.read('Enter').action, { type: 'next' });
+  for (const key of ['Enter', 'ArrowRight', 'PageDown']) {
+    assert.deepEqual(reader.read(key, true).action, { type: 'next' }, key);
+  }
+});
+
 test('Esc ends; on buttons, Enter and Space belong to the button', async () => {
   const { keyToAction, belongsToButton } = await import('../media/keys.mjs');
   assert.equal(keyToAction('Escape', '12').action.type, 'end');
@@ -62,6 +77,17 @@ test('a note starts at the top after turning and keeps its scroll while pointing
   assert.match(element.textContent, /No note/);
   view.show(2, [], 'talk.notes.md');
   assert.equal(element.textContent, 'No file talk.notes.md.');
+});
+
+test('a rejected notes file is named on every slide, not "no note"', async () => {
+  const { createNotesView } = await import('../media/notes-view.mjs');
+  const element = { textContent: '', scrollTop: 0, classList: { toggle() {} } };
+  const view = createNotesView(element);
+  for (const index of [0, 1, 2]) {
+    element.textContent = '';
+    view.show(index, {}, undefined, 'talk.notes.md, line 5: bad heading.');
+    assert.equal(element.textContent, 'talk.notes.md, line 5: bad heading. No notes are shown.');
+  }
 });
 
 test('the page cache keeps only the current slide and its neighbours', async () => {

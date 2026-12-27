@@ -23,12 +23,16 @@ const TOGGLES = new Set(['black', 'laser']);
 export function createKeyReader(now = () => Date.now()) {
   let digits = '';
   let typedAt = 0;
+  let jumped = false;
   return {
     clear() { digits = ''; },
     read(key, repeat = false) {
+      // Enter still held after "number, Enter" must not go on from the target slide.
+      if (repeat && key === 'Enter' && jumped) return { action: null, used: true };
       if (now() - typedAt > DIGITS_MS) digits = '';
       const result = keyToAction(key, digits);
       digits = result.digits;
+      jumped = result.action?.type === 'goto';
       if (digits) typedAt = now();
       const used = Boolean(result.action || digits);
       // A held key repeats. A toggle must not flicker.
