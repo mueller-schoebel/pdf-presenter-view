@@ -68,7 +68,7 @@ For a presentation clicker the extension accepts Page Up, Page Down and `.`. No 
 ## Limits
 
 - The audience window keeps its title bar. There is no true full screen mode in the extension.
-- The extension makes the audience window compact. If the new window does not get the focus, this step may be skipped, sometimes without a warning.
+- The extension makes the audience window compact. If no VS Code window has the focus at that moment, or the new window does not get it, this step is skipped, sometimes without a warning, and the audience window keeps its tab bar. To hide it, click into the audience window and run **View: Toggle Window Compact Mode** from the Command Palette.
 - No animations, transitions, video or audio. Slides are static pages, and links in them cannot be clicked.
 - Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
 - It needs files on disk. Virtual workspaces are not supported.

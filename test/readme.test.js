@@ -44,6 +44,10 @@ test('the limits say that links in slides cannot be clicked', () => {
   assert.match(section('Limits'), /links .*cannot be clicked/i);
 });
 
+test('the limits say when the audience window keeps its tab bar, and what to do', () => {
+  assert.match(section('Limits'), /no VS Code window has the focus[\s\S]*tab bar[\s\S]*Toggle Window Compact Mode/);
+});
+
 test('the changelog names what a user sees', () => {
   for (const part of [/password-protected/, /virtual workspaces/i]) assert.match(text('CHANGELOG.md'), part);
 });
