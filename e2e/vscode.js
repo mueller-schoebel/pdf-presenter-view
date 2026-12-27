@@ -2,7 +2,7 @@
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { downloadAndUnzipVSCode } = require('@vscode/test-electron');
+const { downloadAndUnzipVSCode, runVSCodeCommand } = require('@vscode/test-electron');
 const { _electron } = require('playwright-core');
 const { within } = require('./wait.js');
 const { assertHidden, ozoneArgs } = require('./display.js');
@@ -38,25 +38,39 @@ async function realFocus(app, page) {
   await session.send('Emulation.setFocusEmulationEnabled', { enabled: false });
 }
 
-async function launch(version) {
+// Installs like a user does, with the command line of the downloaded VS Code. Never the `code` of
+// the PATH: that may be the one of the developer.
+async function install(extension, download, folders) {
+  const args = ['--install-extension', extension, ...folders];
+  await within('install the extension', runVSCodeCommand(
+    // Windows starts the command line through a shell, which needs the quotes.
+    process.platform === 'win32' ? args.map((arg) => `"${arg}"`) : args,
+    { ...download, reuseMachineInstall: true, spawn: { env: { ...cleanEnv(), DONT_PROMPT_WSL_INSTALL: '1' } } },
+  ), 120_000);
+}
+
+// Runs the extension from this folder, or installed from a VSIX file.
+async function launch(version, { vsix } = {}) {
   assertHidden(process.platform, process.env);
-  const executablePath = await downloadAndUnzipVSCode({ version, cachePath: path.join(ROOT, '.vscode-test'), timeout: 120_000 });
+  const download = { version, cachePath: path.join(ROOT, '.vscode-test'), timeout: 120_000 };
+  const executablePath = await downloadAndUnzipVSCode(download);
   // Short names: macOS limits the length of the socket path inside the user data folder.
   const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'pv-')));
   const workspace = path.join(root, 'demo');
   const userData = path.join(root, 'u');
+  const folders = [`--user-data-dir=${userData}`, `--extensions-dir=${path.join(root, 'x')}`];
   fs.cpSync(path.join(ROOT, 'demo'), workspace, { recursive: true });
   fs.mkdirSync(path.join(userData, 'User'), { recursive: true });
   fs.writeFileSync(path.join(userData, 'User', 'settings.json'), JSON.stringify(SETTINGS));
+  if (vsix) await install(vsix, download, folders);
   const app = await _electron.launch({
     executablePath,
     env: cleanEnv(),
     timeout: 60_000,
     args: [
       workspace,
-      `--user-data-dir=${userData}`,
-      `--extensions-dir=${path.join(root, 'x')}`,
-      `--extensionDevelopmentPath=${ROOT}`,
+      ...folders,
+      ...(vsix ? [] : [`--extensionDevelopmentPath=${ROOT}`]),
       '--disable-workspace-trust', '--skip-welcome', '--skip-release-notes',
       '--disable-updates', '--disable-telemetry',
       ...(process.platform === 'linux' ? ['--no-sandbox'] : []),

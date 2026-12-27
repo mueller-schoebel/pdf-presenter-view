@@ -16,6 +16,7 @@ test('make ci also runs once a week, against the newest VS Code of that day', ()
 test('make ci includes the end-to-end run, and CI limits its time and keeps what it shows', () => {
   const makefile = fs.readFileSync('Makefile', 'utf8');
   assert.match(makefile, /^ci:.* e2e( |$)/m);
+  assert.match(makefile, /^e2e: package$/m, 'one end-to-end run installs the packaged file');
   const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(workflow, /timeout-minutes: \d+/);
   assert.match(workflow, /path: \.vscode-test/);
