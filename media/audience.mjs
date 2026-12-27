@@ -9,7 +9,8 @@ try {
   const doc = await loadPdf(send);
   let state;
   const laser = attachLaser(container, send);
-  const view = createPdfView(container, doc, () => state && laser.render(state));
+  const report = (index, failed) => send({ type: 'audienceSlide', index, failed });
+  const view = createPdfView(container, doc, () => state && laser.render(state), report);
   window.addEventListener('message', ({ data }) => {
     if (data.type !== 'state') return;
     state = data.state;

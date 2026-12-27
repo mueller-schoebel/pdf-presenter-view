@@ -42,3 +42,14 @@ test('a second report of the same presentation adds no second error', async () =
   audience.send(failed);
   assert.equal(fake.errors.length, 1);
 });
+
+test('a slide the audience cannot show is told to the presenter, without any notification', async () => {
+  await run([]);
+  const [presenter, audience] = fake.panels;
+  const lastState = () => presenter.messages.filter((m) => m.type === 'state').at(-1).state;
+  audience.send({ type: 'audienceSlide', index: 0, failed: true });
+  assert.equal(lastState().audienceFailed, 0);
+  audience.dispose();
+  assert.equal(lastState().audienceFailed, null);
+  assert.deepEqual([fake.errors, fake.warnings], [[], []]);
+});

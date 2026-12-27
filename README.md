@@ -70,6 +70,7 @@ For a presentation clicker the extension accepts Page Up, Page Down and `.`. No 
 - Fonts that a PDF does not embed are replaced. Japanese, Chinese and Korean text in such a PDF also depends on the fonts of your system. Embed the fonts to be sure.
 - It needs files on disk. Virtual workspaces are not supported.
 - A damaged or password-protected PDF cannot be shown. You get an error message.
+- A single slide that cannot be drawn shows an error in the presenter view. The audience sees black.
 
 ## Privacy
 

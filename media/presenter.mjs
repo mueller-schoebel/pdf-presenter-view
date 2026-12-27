@@ -53,6 +53,7 @@ try {
     byId('progress').style.width = `${((state.index + 1) / doc.numPages) * 100}%`;
     document.querySelector('[data-type="black"]').setAttribute('aria-pressed', String(state.black));
     document.querySelector('[data-type="laser"]').setAttribute('aria-pressed', String(state.laser));
+    byId('audience-failed').hidden = state.audienceFailed !== state.index;
     showNotes();
   });
   setInterval(tick, 500);

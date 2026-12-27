@@ -5,8 +5,11 @@ export function createPageCache(render) {
     get(index, variant) {
       let entry = pages.get(index);
       if (entry?.variant !== variant) {
-        entry = { variant, result: render(index) };
-        pages.set(index, entry);
+        const added = { variant, result: render(index) };
+        // A failed page is tried again next time. A newer render of the page stays.
+        added.result.catch(() => { if (pages.get(index) === added) pages.delete(index); });
+        pages.set(index, added);
+        entry = added;
       }
       return entry.result;
     },
