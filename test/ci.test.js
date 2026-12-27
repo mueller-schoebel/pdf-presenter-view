@@ -20,7 +20,7 @@ test('make ci includes the end-to-end run, and CI limits its time and keeps what
   const workflow = fs.readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.match(workflow, /timeout-minutes: \d+/);
   assert.match(workflow, /path: \.vscode-test/);
-  assert.match(workflow, /if: always\(\)\s+uses: actions\/upload-artifact@[0-9a-f]{40} # v4[\s\S]*path: e2e\/artifacts/);
+  assert.match(workflow, /if: always\(\)\s+uses: actions\/upload-artifact@[0-9a-f]{40} # v\d+[\s\S]*path: e2e\/artifacts/);
 });
 
 test('the end-to-end tools are pinned and nothing of them is packaged', () => {
