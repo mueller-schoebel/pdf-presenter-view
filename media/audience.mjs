@@ -1,11 +1,12 @@
-import { loadPdf, createPdfView } from './pdf-view.mjs';
+import { loadPdf } from './load-pdf.mjs';
+import { createPdfView } from './pdf-view.mjs';
 import { attachLaser } from './laser.mjs';
 import { api, send, fail } from './common.mjs';
 
 const container = document.getElementById('current');
 
 try {
-  const doc = await loadPdf(document.body.dataset.pdf);
+  const doc = await loadPdf(send);
   let state;
   const laser = attachLaser(container, send);
   const view = createPdfView(container, doc, () => state && laser.render(state));

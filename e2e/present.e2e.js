@@ -41,4 +41,5 @@ describe(`PDF Presenter View in VS Code ${version}`, () => {
   require('./scenarios/notes.js')(scenario);
   require('./scenarios/fonts.js')(scenario);
   require('./scenarios/failures.js')(scenario);
+  require('./scenarios/privacy.js')(scenario);
 });

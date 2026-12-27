@@ -1,24 +1,5 @@
 // Draws PDF pages to fit a container; neighbouring pages are rendered ahead.
-import * as pdfjs from './vendor/pdf.min.mjs';
-import * as worker from './vendor/pdf.worker.min.mjs';
 import { createPageCache } from './page-cache.mjs';
-import { fetchPdf } from './fetch-pdf.mjs';
-
-// No Web Worker: webviews only allow loading it with tricks, so pdf.js uses this module.
-globalThis.pdfjsWorker = worker;
-
-export async function loadPdf(pdfUrl) {
-  const data = await fetchPdf(pdfUrl);
-  // Character maps and standard fonts for PDFs that do not embed them.
-  const vendor = (folder) => new URL(`./vendor/${folder}/`, import.meta.url).href;
-  return pdfjs.getDocument({
-    data,
-    isEvalSupported: false,
-    cMapUrl: vendor('cmaps'),
-    cMapPacked: true,
-    standardFontDataUrl: vendor('standard_fonts'),
-  }).promise;
-}
 
 export function createPdfView(container, doc, onPaint = () => {}) {
   const canvas = document.createElement('canvas');

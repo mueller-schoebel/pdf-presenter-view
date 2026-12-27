@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.1
+
+- The views can no longer read the folder of the PDF, which holds the notes file. The extension reads the PDF and passes it to them.
+
 ## 0.1.0
 
 First release.
