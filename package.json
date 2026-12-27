@@ -28,6 +28,10 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": true
+    },
+    "virtualWorkspaces": {
+      "supported": false,
+      "description": "The extension needs files on disk."
     }
   },
   "contributes": {

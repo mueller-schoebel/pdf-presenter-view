@@ -1,0 +1,17 @@
+name: Feature
+description: Suggest a change
+labels: [enhancement]
+body:
+  - type: textarea
+    attributes:
+      label: Problem
+      description: What do you want to do when you present?
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: Acceptance criteria
+      description: How can we check that it works? These become tests.
+      value: "- [ ] "
+    validations:
+      required: true

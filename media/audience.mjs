@@ -18,5 +18,5 @@ try {
   });
   api.postMessage({ type: 'ready', pageCount: doc.numPages });
 } catch (error) {
-  fail(container, error);
+  fail(error);
 }

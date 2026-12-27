@@ -3,8 +3,9 @@ const Module = require('node:module');
 const path = require('node:path');
 
 // autoReady: each webview reports "ready" on its own, as a loaded one does.
+// failing: roles whose view cannot load the PDF and reports "failed" instead.
 // inactive: a new audience panel is not active. noWindow: the window command opens nothing.
-const fake = { autoReady: true, pageCount: 100, inactive: false, noWindow: false, groups: [], closed: [], panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], globs: [], choose: () => undefined };
+const fake = { autoReady: true, failing: [], pageCount: 100, inactive: false, noWindow: false, groups: [], closed: [], panels: [], commands: [], registered: {}, warnings: [], errors: [], picks: [], files: [], globs: [], choose: () => undefined };
 
 const uri = (p) => ({ fsPath: p, path: p, toString: () => `file://${p}` });
 
@@ -56,7 +57,9 @@ function createPanel(viewType, title, column, options) {
   fake.panels.push(panel);
   const audience = viewType.endsWith('audience');
   if (!(audience && fake.inactive)) activate(panel);
-  if (fake.autoReady) setImmediate(() => receive({ type: 'ready', pageCount: fake.pageCount }));
+  const failed = fake.failing.some((role) => viewType.endsWith(role));
+  const report = failed ? { type: 'failed', reason: 'bad PDF' } : { type: 'ready', pageCount: fake.pageCount };
+  if (fake.autoReady) setImmediate(() => receive(report));
   return panel;
 }
 
@@ -99,7 +102,7 @@ fake.reset = () => {
   for (const list of [fake.panels, fake.commands, fake.warnings, fake.errors, fake.picks, fake.files, fake.globs, fake.groups, fake.closed]) list.length = 0;
   fake.choose = () => undefined;
   fake.activeTab = undefined;
-  Object.assign(fake, { autoReady: true, pageCount: 100, inactive: false, noWindow: false });
+  Object.assign(fake, { autoReady: true, failing: [], pageCount: 100, inactive: false, noWindow: false });
   tabListeners.clear();
 };
 fake.uri = uri;

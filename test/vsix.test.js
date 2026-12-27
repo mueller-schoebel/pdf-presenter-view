@@ -8,7 +8,7 @@ const manifest = require('../package.json');
 const OWN = [
   'CHANGELOG.md', 'LICENSE', 'README.md', 'THIRD_PARTY_NOTICES.md', 'package.json', 'images/icon.png',
   'extension.js', 'lib/deck.js', 'lib/html.js', 'lib/notes.js', 'lib/panels.js', 'lib/pick.js', 'lib/state.js', 'lib/windows.js',
-  'media/audience.mjs', 'media/common.mjs', 'media/fetch-pdf.mjs', 'media/keys.mjs', 'media/laser.mjs', 'media/notes-view.mjs',
+  'media/audience.mjs', 'media/common.mjs', 'media/failure.mjs', 'media/fetch-pdf.mjs', 'media/keys.mjs', 'media/laser.mjs', 'media/notes-view.mjs',
   'media/page-cache.mjs', 'media/pdf-view.mjs', 'media/presenter.mjs', 'media/style.css',
   'media/vendor/pdf.min.mjs', 'media/vendor/pdf.worker.min.mjs',
 ];
@@ -38,6 +38,12 @@ test('the manifest has what the Marketplace page needs', () => {
   assert.ok(manifest.categories.length > 0);
   assert.ok(manifest.keywords.length > 0 && manifest.keywords.length <= 30);
   assert.equal(manifest.capabilities.untrustedWorkspaces.supported, true);
+});
+
+test('virtual workspaces are declared as unsupported, with a reason', () => {
+  const { supported, description } = manifest.capabilities.virtualWorkspaces;
+  assert.equal(supported, false);
+  assert.match(description, /files on disk/);
 });
 
 test('README images exist, and the changelog names this version', () => {

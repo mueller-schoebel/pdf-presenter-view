@@ -9,3 +9,5 @@ First release.
 - Keyboard and clicker keys, black screen, jump to a slide.
 - Laser pointer that can draw.
 - Speaker notes from a text file next to the PDF.
+- A damaged or password-protected PDF gives one error message, without an audience window.
+- Declared as not supported in virtual workspaces.
