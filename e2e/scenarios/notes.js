@@ -57,6 +57,17 @@ module.exports = (scenario) => {
     await ui.ended();
   });
 
+  scenario('without a notes file only the presenter names the expected file', async ({ ui, vscode }) => {
+    fs.rmSync(path.join(vscode.workspace, 'demo.notes.md'));
+    await ui.startWithF5();
+    await ui.presenting();
+    const { frame } = await ui.view('presenter');
+    await waitUntil(async () => (await frame.locator('#notes').innerText()) === 'No file demo.notes.md.', 'the name of the missing file');
+    assert.ok(!(await audienceText(await ui.view('audience'))).includes('No file demo.notes.md'));
+    await ui.press('presenter', 'Escape');
+    await ui.ended();
+  });
+
   scenario('an invalid notes file gives a warning without note text', async ({ ui, vscode }) => {
     fs.writeFileSync(path.join(vscode.workspace, 'demo.notes.md'), '# Slide 1\n\nfine\n\n# Slide one\n\nSECRET-SENTENCE\n');
     await ui.startWithF5();
