@@ -1,6 +1,6 @@
 # Releasing
 
-A tag `vX.Y.Z` starts `.github/workflows/release.yml`. It checks that the tag matches the version in `package.json` and that `CHANGELOG.md` has a `## X.Y.Z` heading, runs `make ci` on Ubuntu and keeps the VSIX. A second job then publishes exactly that file, after a person approves it. A manual run (`gh workflow run release.yml`) builds and checks, and cannot publish.
+A tag `vX.Y.Z` starts `.github/workflows/release.yml`. It checks that the tag matches the version in `package.json`, that `CHANGELOG.md` has a `## X.Y.Z` heading and that the tagged commit is on `main`, runs `make ci` on Ubuntu and keeps the VSIX. A second job then publishes exactly that file, after a person approves it. A manual run (`gh workflow run release.yml`) builds and checks, and cannot publish.
 
 **Not tested yet:** no release has run. The publisher, the policy and publishing with OIDC are untried.
 
