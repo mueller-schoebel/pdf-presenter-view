@@ -51,6 +51,7 @@ suite('PDF Presenter View', {}, (scenario) => {
   require('./scenarios/windows.js')(scenario);
   require('./scenarios/notes.js')(scenario);
   require('./scenarios/fonts.js')(scenario);
+  require('./scenarios/images.js')(scenario);
   require('./scenarios/failures.js')(scenario);
   require('./scenarios/privacy.js')(scenario);
   require('./scenarios/render.js')(scenario);

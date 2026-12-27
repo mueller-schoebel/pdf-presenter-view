@@ -11,6 +11,8 @@ const OWN = [
   'media/audience.mjs', 'media/common.mjs', 'media/failure.mjs', 'media/keys.mjs', 'media/laser.mjs', 'media/load-pdf.mjs', 'media/notes-view.mjs',
   'media/page-cache.mjs', 'media/pdf-view.mjs', 'media/presenter.mjs', 'media/receive-pdf.mjs', 'media/style.css',
   'media/vendor/pdf.min.mjs', 'media/vendor/pdf.worker.min.mjs',
+  // Image decoders in JavaScript: the content security policy of the views forbids WebAssembly.
+  'media/vendor/wasm/jbig2_nowasm_fallback.js', 'media/vendor/wasm/openjpeg_nowasm_fallback.js',
 ];
 const DATA = ['cmaps', 'standard_fonts'];
 
@@ -24,11 +26,15 @@ test('the VSIX holds exactly what runs or must ship', () => {
 test('the notices hold the full license texts of the shipped code and data', () => {
   const text = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n').trim();
   const notices = text('THIRD_PARTY_NOTICES.md');
-  for (const file of ['LICENSE', 'cmaps/LICENSE', 'standard_fonts/LICENSE_FOXIT', 'standard_fonts/LICENSE_LIBERATION']) {
+  // Every license file of the package, but for the parts that are not shipped here.
+  const licenses = ['cmaps', 'standard_fonts', 'wasm'].flatMap((dir) => fs.readdirSync(`node_modules/pdfjs-dist/${dir}`)
+    .filter((file) => file.startsWith('LICENSE') && !file.includes('QUICKJS')).map((file) => `${dir}/${file}`));
+  assert.ok(licenses.length >= 9, licenses.join(', '));
+  for (const file of ['LICENSE', ...licenses]) {
     assert.ok(notices.includes(text(`node_modules/pdfjs-dist/${file}`)), file);
   }
   // Compiled into the pdf.js bundles, which carry no license text of their own.
-  for (const holder of ['Denis Pushkarev', 'Universite catholique de Louvain']) assert.ok(notices.includes(holder), holder);
+  for (const holder of ['Denis Pushkarev', 'Universite catholique de Louvain', 'Brotli Authors']) assert.ok(notices.includes(holder), holder);
 });
 
 test('the manifest has what the Marketplace page needs', () => {

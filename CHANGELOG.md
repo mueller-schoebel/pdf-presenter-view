@@ -2,6 +2,8 @@
 
 ## 0.1.1
 
+- Images in JPEG 2000 format, as scanned PDFs often use, are no longer blank slides.
+- PDF.js, which draws the slides, is updated from 4.10 to 6.5.
 - The views can no longer read the folder of the PDF, which holds the notes file. The extension reads the PDF and passes it to them.
 - A slide that cannot be rendered no longer leaves the previous slide on screen. The presenter view shows an error, the audience view stays black.
 

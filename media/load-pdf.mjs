@@ -8,11 +8,13 @@ globalThis.pdfjsWorker = worker;
 
 export async function loadPdf(send) {
   const data = await receivePdf(send);
-  // Character maps and standard fonts for PDFs that do not embed them.
+  // Character maps and standard fonts for PDFs that do not embed them, and image decoders.
   const vendor = (folder) => new URL(`./vendor/${folder}/`, import.meta.url).href;
   return pdfjs.getDocument({
     data,
-    isEvalSupported: false,
+    // The content security policy forbids WebAssembly: take the JavaScript decoders.
+    useWasm: false,
+    wasmUrl: vendor('wasm'),
     cMapUrl: vendor('cmaps'),
     cMapPacked: true,
     standardFontDataUrl: vendor('standard_fonts'),
