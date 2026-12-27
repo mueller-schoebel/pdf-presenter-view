@@ -67,16 +67,16 @@ function createUi(app) {
     .map((page) => within('read the notifications', page.locator('.notification-toast, .notification-list-item').allInnerTexts(), 5_000)
       .catch(() => [])))).flat();
 
-  async function openPdf() {
+  async function openPdf(name = 'demo.pdf') {
     await focusWindow(main);
-    await within('click demo.pdf in the explorer', main.locator('.explorer-folders-view [role=treeitem][aria-label*="demo.pdf"]').click());
-    await within('wait for the demo.pdf tab', main.locator('.tab.active[aria-label*="demo.pdf"]').waitFor());
+    await within(`click ${name} in the explorer`, main.locator(`.explorer-folders-view [role=treeitem][aria-label*="${name}"]`).click());
+    await within(`wait for the ${name} tab`, main.locator(`.tab.active[aria-label*="${name}"]`).waitFor());
     // The button shows that VS Code knows the extension's buttons and keys for this file.
     await within('wait for the play button', main.locator(PLAY).waitFor());
   }
 
-  async function startWithF5() {
-    await openPdf();
+  async function startWithF5(name) {
+    await openPdf(name);
     await within('press F5', main.keyboard.press('F5'));
   }
 
@@ -86,8 +86,8 @@ function createUi(app) {
   }
 
   // Both views show slide 1 and the audience has arrived in its own compact window (no tabs).
-  async function presenting() {
-    await waitUntil(async () => (await counter()) === '1 / 3', 'the presenter on slide 1');
+  async function presenting(pages = 3) {
+    await waitUntil(async () => (await counter()) === `1 / ${pages}`, 'the presenter on slide 1');
     await waitUntil(async () => {
       const [audience] = await views('audience');
       return audience && audience.page !== main
