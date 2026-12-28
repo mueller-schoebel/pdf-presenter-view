@@ -3,7 +3,7 @@
   "displayName": "PDF Presenter View",
   "description": "Present PDF slides with a presenter view and an audience view",
   "publisher": "mueller-schoebel",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "icon": "images/icon.png",
   "categories": [
     "Visualization",
